@@ -7,7 +7,7 @@ public class Weapon : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private float shootDistance = 10f;
-    [SerializeField] private float damageAmount = 1f;
+    [SerializeField] private float damageAmount = 4f;
 
 
 
@@ -22,8 +22,8 @@ public class Weapon : MonoBehaviour
     }
 
 
-    private float shootRate = 1f; //1 shots every 1 sec;
-    private float shootElapsedTime = 1f;
+    private float shootRate = 0.05f; //12 shots every 1 sec;
+    private float shootElapsedTime = 0.05f;
     private void Shoot()
     {
         //Shooting Rate because no gun fires that unrealistically;

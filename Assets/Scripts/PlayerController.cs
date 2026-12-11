@@ -17,13 +17,6 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void Start()
     {
         playerController = GetComponent<CharacterController>();
-        PrintName();
-    }
-
-
-    private void PrintName()
-    {
-        Debug.Log("My Name Is Copilot");
     }
 
 
