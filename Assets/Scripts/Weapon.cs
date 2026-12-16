@@ -1,15 +1,30 @@
+using TMPro;
 using UnityEngine;
+
 
 public class Weapon : MonoBehaviour
 {
+    //Testing
+    [SerializeField] private ParticleSystem bulletTrailParticle;
+
+    [Header("Reference")]
+    [SerializeField] private WeaponTypeSO weaponTypeSO;
+    [SerializeField] private TextMeshProUGUI ammoCountUI;
     [SerializeField] private Transform muzzleTransform;
     private Vector3 shootInput;
 
     [Header("Settings")]
-    [SerializeField] private float shootDistance = 10f;
-    [SerializeField] private float damageAmount = 4f;
+    private int remainingAmmoInMag;
+
+    private bool isWeaponEmpty = false;
 
 
+
+    private void Start()
+    {
+        remainingAmmoInMag = weaponTypeSO.magSize;
+        ammoCountUI.text = remainingAmmoInMag.ToString() + " / " + weaponTypeSO.magSize;
+    }
 
 
 
@@ -17,26 +32,50 @@ public class Weapon : MonoBehaviour
     {
         shootInput = new Vector3(InputManager.Instance.GetShootDirection().x, 0f, InputManager.Instance.GetShootDirection().y);
 
+        AmmunitionManager();
+
         if (shootInput.sqrMagnitude < 0.4f * 0.4f) return;
         Shoot();
     }
 
 
-    private float shootRate = 0.05f; //12 shots every 1 sec;
     private float shootElapsedTime = 0.05f;
     private void Shoot()
     {
+        if (isWeaponEmpty) return;
+
         //Shooting Rate because no gun fires that unrealistically;
         shootElapsedTime += Time.deltaTime;
-        if (shootElapsedTime < shootRate) return;
+        if (shootElapsedTime < (1f / weaponTypeSO.fireRate)) return;
         shootElapsedTime = 0f;
 
-        if (Physics.Raycast(muzzleTransform.position, transform.forward, out RaycastHit hitInfo, shootDistance))
+        remainingAmmoInMag--;
+        bulletTrailParticle.Emit(1);
+        ammoCountUI.text = remainingAmmoInMag.ToString() + " / " + weaponTypeSO.magSize;
+        if (Physics.Raycast(muzzleTransform.position, transform.forward, out RaycastHit hitInfo, weaponTypeSO.weaponRange))
         {
             if (hitInfo.collider.TryGetComponent<IDamageable>(out IDamageable damageable))
             {
-                damageable.TakeDamage(damageAmount);
+                damageable.TakeDamage(weaponTypeSO.damageAmount);
             }
         } //else nothing;
+    }
+
+
+    private float weaponReloadElapsedTime = 0f;
+    private void AmmunitionManager()
+    {
+        if (remainingAmmoInMag <= 0)
+        {
+            isWeaponEmpty = true;
+            weaponReloadElapsedTime += Time.deltaTime;
+            if (weaponReloadElapsedTime < weaponTypeSO.reloadTime) return;
+            weaponReloadElapsedTime = 0f;
+
+            remainingAmmoInMag = weaponTypeSO.magSize;
+            ammoCountUI.text = remainingAmmoInMag.ToString() + " / " + weaponTypeSO.magSize;
+            isWeaponEmpty = false;
+        }
+
     }
 }

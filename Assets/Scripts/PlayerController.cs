@@ -4,6 +4,7 @@ using UnityEngine;
 //Player Rotates normally when walking but the rotation is overridden by the shooting button;
 public class PlayerController : MonoBehaviour, IDamageable
 {
+    [Header("Reference")]
     private CharacterController playerController;
 
     [Header("Settings")]

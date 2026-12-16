@@ -1,38 +1,43 @@
-using UnityEngine;
 using System.Collections.Generic;
-
-
+using UnityEngine;
 
 
 public class HordeFormation : MonoBehaviour
 {
-    [Header("Main Horde Settings")]
-    [SerializeField] private int rowCount = 5;
-    [SerializeField] private int columnCount = 5;
-
-    [SerializeField] private int unitCountInRow = 5; //Try to keep these odd not even;
-    [SerializeField] private int unitCountInColumn = 5;
-
-    [SerializeField] private float unitSeparationX = 1f;
-    [SerializeField] private float unitSeparationZ = 1f;
+    private HordeManager hordeManager;
+    private HordeController hordeController;
+    
 
     [Header("Important List")]
     public List<Vector3> unitPositions;
     public List<EnemyUnit> units;
 
-    [SerializeField] private GameObject zombiePrefab;
+    [Header("Property")]
+    public bool hasHordeInitialized = false;
+
 
 
     private void Start()
     {
+        hordeManager = HordeManager.Instance;
+        hordeController = GetComponent<HordeController>();
+
         unitPositions = new List<Vector3>();
         units = new List<EnemyUnit>();
 
-        //InitializePositions();
-        PositionInitializerV2();
+        PositionInitializer();
     }
 
-    private void InitializePositions()
+    private void OnEnable()
+    {
+        HordeManager.Instance.OnHordeDead += HordeManager_OnHordeDead;
+    }
+
+
+
+
+    //Old Position Initializer
+    /*private void InitializePositions()
     {
         //Try to keep the units count in row and column odd for symmetrical shaped horde;
 
@@ -55,50 +60,53 @@ public class HordeFormation : MonoBehaviour
                     zPos = Mathf.FloorToInt(unitCountInColumn / 2) - j;
                 }
 
-                position = new Vector3(xPos * unitSeparationZ, 0f, zPos * unitSeparationX);
+                position = new Vector3(xPos * rowSeparation, 0f, zPos * columnSeparation);
                 unitPositions.Add(position);
 
                 EnemyUnit unit = Instantiate(zombiePrefab, position, Quaternion.identity).GetComponent<EnemyUnit>();
                 units.Add(unit);
             }
         }
-    }
+    }*/
 
 
+    //New Position Initializer
     float zPos;
     float xPos;
     float nextColumnStartingPoint;
-    private void PositionInitializerV2()
+    private void PositionInitializer()
     {
         unitPositions.Clear();
 
         Vector3 position;
-        for (float row = 0; row > -rowCount; row--)
+        for (int row = 0; row > -hordeManager.rowCountInHorde; row--)
         {
-            zPos = row * unitSeparationZ;
+            zPos = row * hordeManager.rowSeparationDistance;
 
-            for (float column = 0f; column < unitCountInColumn; column++)
+            for (int column = 0; column < hordeManager.columnCountInHorde; column++)
             {
-                if (row == 0) //For first row
+                if (row >= 0) //For first row
                 {
-                    xPos = column * unitSeparationX;
-                    if (column > Mathf.FloorToInt(unitCountInColumn / 2)) xPos = (Mathf.FloorToInt(unitCountInColumn / 2) - column) * unitSeparationX;
+                    xPos = column * hordeManager.columnSeparationDistance;
+                    if (column > Mathf.FloorToInt(hordeManager.columnCountInHorde / 2)) xPos = (Mathf.FloorToInt(hordeManager.columnCountInHorde / 2) - column) * hordeManager.columnSeparationDistance;
                 }
                 else //other rows except first;
                 {
-                    if (nextColumnStartingPoint <= 0f) xPos = nextColumnStartingPoint + column * unitSeparationX;
-                    if (nextColumnStartingPoint > 0f) xPos = nextColumnStartingPoint - column * unitSeparationX; 
+                    if (nextColumnStartingPoint <= 0f) xPos = nextColumnStartingPoint + column * hordeManager.columnSeparationDistance;
+                    if (nextColumnStartingPoint > 0f) xPos = nextColumnStartingPoint - column * hordeManager.columnSeparationDistance; 
                 }
 
                 position = new Vector3(xPos, 0f, zPos);
                 unitPositions.Add(position);
 
-                EnemyUnit unit = Instantiate(zombiePrefab, transform.TransformPoint(position), Quaternion.identity).GetComponent<EnemyUnit>();
-                units.Add(unit);
+                if (units.Count >= hordeManager.unitCountInHorde) continue;
+                InitializeHorde(position);
             }
 
             nextColumnStartingPoint = xPos;
         }
+
+        hasHordeInitialized = true;
     }
 
     private void Update()
@@ -107,12 +115,82 @@ public class HordeFormation : MonoBehaviour
     }
 
 
+    /*private void AddStartingUnits(Vector3 position)
+    {
+        if (units.Count >= startingUnitsCount) return;
+
+        EnemyUnit unit = Instantiate(zombiePrefab, transform.TransformPoint(position), Quaternion.identity).GetComponent<EnemyUnit>();
+        units.Add(unit);
+        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), position, Random.Range(crestMoveSpeed, troughMoveSpeed));
+    }*/
+
+    private void InitializeHorde(Vector3 position)
+    {
+        Vector3 worldPosition = transform.TransformPoint(position);
+
+        EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.GetPoolKey(), worldPosition);
+        unit.OnUnitDead += Unit_OnUnitDead;
+        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), Random.Range(crestMoveSpeed, troughMoveSpeed));
+
+        AddUnit(unit);
+
+        WaveManager.Instance.UpdateRespawnableUnitCount(); //Testing Phase;
+    }
+
+
+    private void ReassembleHorde(int unitCount)
+    {
+        for (int i = 0; i < unitCount; i++)
+        {
+            if (i >= ObjectPooler.Instance.GetUnitCountInAPool()) break; //No more spawning than there is available in the pool;
+
+            InitializeHorde(unitPositions[i]);
+        }
+    }
+
+
+    [Header("Unit Settings")]
+    [SerializeField] private float crestHP = 5f;
+    [SerializeField] private float troughHP = 1f;
+    [SerializeField] private float crestMoveSpeed = 3f;
+    [SerializeField] private float troughMoveSpeed = 6f;
     private void AssignUnitPosition()
     {
         for (int i = 0; i < units.Count; i++)
         {
+            if (i >= hordeManager.unitCountInHorde) return;
+
             Vector3 worldPosition = transform.TransformPoint(unitPositions[i]);
-            units[i].assignedPosition = worldPosition;
+            units[i].UpdatePosition(worldPosition);
         }
+    }
+
+
+
+    public void AddUnit(EnemyUnit unitToAdd)
+    {
+        if (!units.Contains(unitToAdd)) units.Add(unitToAdd);
+    }
+
+    public void RemoveUnit(EnemyUnit unitToRemove)
+    {
+        if (units.Contains(unitToRemove))
+        {
+            units.Remove(unitToRemove);
+        }
+    }
+
+    private void Unit_OnUnitDead(EnemyUnit enemyUnit)
+    {
+        RemoveUnit(enemyUnit);
+        enemyUnit.OnUnitDead -= Unit_OnUnitDead;
+        ObjectPooler.Instance.DespawnUnit(hordeController.GetPoolKey(), enemyUnit);
+    }
+
+    private void HordeManager_OnHordeDead(HordeFormation hordeFormation, int unitCount)
+    {
+        if (this != hordeFormation) return;
+
+        ReassembleHorde(unitCount);
     }
 }
