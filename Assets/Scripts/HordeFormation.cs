@@ -26,6 +26,8 @@ public class HordeFormation : MonoBehaviour
         units = new List<EnemyUnit>();
 
         PositionInitializer();
+
+        if(units.Count == 0) this.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -99,7 +101,9 @@ public class HordeFormation : MonoBehaviour
                 position = new Vector3(xPos, 0f, zPos);
                 unitPositions.Add(position);
 
-                if (units.Count >= hordeManager.unitCountInHorde) continue;
+                if (units.Count >= hordeManager.unitCountInHorde || WaveManager.Instance.RemainingRespawnableUnitCount <= 0) continue;
+
+                //Don't spawn units more than what is allowed per horde.
                 InitializeHorde(position);
             }
 

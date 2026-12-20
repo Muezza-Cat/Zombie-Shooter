@@ -28,6 +28,8 @@ public class HordeManager : MonoBehaviour
     [Header("Horde List")]
     [SerializeField] private List<Horde_Home> horde_Homes;
 
+    [Header("LayerMask")]
+    public LayerMask enemyLayer;
 
     [Serializable]
     public class Horde_Home
@@ -63,14 +65,13 @@ public class HordeManager : MonoBehaviour
 
     public void HordeStatusUpdater() //Rules still not set; for eg : if the units are stuck etc.
     {
-        if (WaveManager.Instance.GetRemainingUnitCount() <= 0) return;
+        if (WaveManager.Instance.RemainingRespawnableUnitCount <= 0) return;
 
         foreach (Horde_Home hordeHome in horde_Homes)
         {
             if (!hordeHome.hordeFormation.hasHordeInitialized) continue;
             if (hordeHome.hordeFormation.units.Count <= 0)
             {
-                Debug.Log("Spawned Horde!");
                 RespawnHorde(hordeHome.hordeFormation, hordeHome.homeTransform);
             } 
         }
@@ -79,7 +80,7 @@ public class HordeManager : MonoBehaviour
 
     private void RespawnHorde(HordeFormation hordeFormation, Transform homeTransform)
     {
-        int unitCount = (WaveManager.Instance.GetRemainingUnitCount() >= unitCountInHorde) ? unitCountInHorde : WaveManager.Instance.GetRemainingUnitCount();
+        int unitCount = (WaveManager.Instance.RemainingRespawnableUnitCount >= unitCountInHorde) ? unitCountInHorde : WaveManager.Instance.RemainingRespawnableUnitCount;
 
         hordeFormation.GetComponent<NavMeshAgent>().enabled = false;
         hordeFormation.transform.position = homeTransform.position;

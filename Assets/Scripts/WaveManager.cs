@@ -10,8 +10,8 @@ public class WaveManager : MonoBehaviour
 
     [SerializeField] private int waveNumber = 1;
     [SerializeField] private int totalUnitCountInWave = 150;
-    [SerializeField] private int remainingRespawnableUnitCount;
-    [SerializeField] private int remainingUnitCountInWave;
+    private int remainingUnitCountInWave;
+    private int remainingRespawnableUnitCount;
     public int RemainingRespawnableUnitCount {
         get 
         {
@@ -24,32 +24,27 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    [Header("Reference")]
+    public LayerMask explosionVulnerableLayers;
+
 
     private void Awake()
     {
         Instance = this;
 
-        totalUnitCountInWave = remainingUnitCountInWave = RemainingRespawnableUnitCount = UnitCountInThisWave();
+        RemainingRespawnableUnitCount = remainingUnitCountInWave = totalUnitCountInWave;
     }
 
 
-    private int UnitCountInThisWave()
+    public int GetUnitCountInWave()
     {
-        return Random.Range(20, 25);
+        return totalUnitCountInWave;
     }
-
-    private void RefreshWaveData()
-    {
-        remainingUnitCountInWave = 150; //Needs Update;
-    }
-
-
 
     public int GetRemainingUnitCount()
     {
-        return RemainingRespawnableUnitCount;
+        return remainingUnitCountInWave;
     }
-    
 
     public void UpdateRespawnableUnitCount()
     {

@@ -10,7 +10,7 @@ public class InputManager : MonoBehaviour
 
 
     //Script
-    private CustomInputSystem inputSystem;
+    private CustomInputSystem customInputSystem;
 
     //Input
     private Vector2 moveDirection;
@@ -22,17 +22,17 @@ public class InputManager : MonoBehaviour
     {
         Instance = this;
 
-        inputSystem = new CustomInputSystem();
-        inputSystem.Enable();
+        customInputSystem = new CustomInputSystem();
+        customInputSystem.Enable();
 
-        if (inputSystem == null) Debug.Log("InputSystem is null");
+        if (customInputSystem == null) Debug.Log("InputSystem is null");
     }
 
 
     private void Update()
     {
-        moveDirection = inputSystem.Touch.Move.ReadValue<Vector2>();
-        shootDirection = inputSystem.Touch.Shoot.ReadValue<Vector2>(); //Testing;
+        moveDirection = customInputSystem.Touch.Move.ReadValue<Vector2>();
+        shootDirection = customInputSystem.Touch.Shoot.ReadValue<Vector2>(); //Testing;
     }
 
 
@@ -44,5 +44,10 @@ public class InputManager : MonoBehaviour
     public Vector2 GetShootDirection()
     {
         return shootDirection; //Not NORMALIZED because normalized value makes the sqr magnitude to be either 0 or 1f and won't keep the value in the middle;
+    }
+
+    public CustomInputSystem GetCustomInputSystem()
+    {
+        return customInputSystem;
     }
 }

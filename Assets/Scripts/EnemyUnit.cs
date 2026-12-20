@@ -1,4 +1,5 @@
 using System;
+using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 public class EnemyUnit : MonoBehaviour, IDamageable
@@ -51,6 +52,7 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     private void Update()
     {
         //UnitMovementHandler();
+        Fight();
         IndependentMovementHandler();
 
         randomSpeedCalculationElapsedTime += Time.deltaTime;
@@ -62,13 +64,30 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     }
 
 
+    //Testing;
+    private float attackRange = 2f;
+    private float damageAmount = 2f;
+
+    private float hitRate = 2f;//How many times does it hit per second;
+    private float hitElapsedTime = 0f;
     private void Fight()
     {
+        hitElapsedTime += Time.deltaTime;
+        if (hitElapsedTime < 1 / hitRate) return;
+        hitElapsedTime = 0f;
 
+        Collider[] colliders = Physics.OverlapSphere(transform.position, attackRange, HordeManager.Instance.enemyLayer);
+        if (colliders.Length == 0) return;
+
+        foreach (Collider collider in colliders)
+        {
+            if (collider.TryGetComponent<IDamageable>(out IDamageable iDamageable)) iDamageable.TakeDamage(damageAmount);
+        }
     }
 
 
     #region UnitMovement
+    private bool freezeMovement = false;
     private void UnitMovementHandler()
     {
         transform.position = Vector3.MoveTowards(transform.position, targetPosition, Time.deltaTime * moveSpeed);
@@ -83,8 +102,21 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     [Tooltip("Doom Time is the time in which the object dies")]
     [SerializeField] private float doomTime = 10f;
     [SerializeField] private float doomTimer = 0f;
+
+    private float freezeTime = 1f;
+    private float elapsedFreezeTime = 0f;
     private void IndependentMovementHandler()
     {
+        if (freezeMovement) //Freeze Movement;
+        {
+            if(knockbackDirection != Vector3.zero) ApplyKnockbackForce();
+
+            elapsedFreezeTime += Time.deltaTime;
+            if (elapsedFreezeTime < freezeTime) return;
+            elapsedFreezeTime = 0f;
+            freezeMovement = false;
+        }
+        
         Vector3 moveDirection = (targetPosition - transform.position).normalized;
         Vector3 p1 = transform.position + Vector3.up * +0.5f;
         Vector3 p2 = transform.position + Vector3.up * -0.5f;
@@ -127,6 +159,22 @@ public class EnemyUnit : MonoBehaviour, IDamageable
             }*/
         }
     }
+
+
+    private Vector3 knockbackDirection = Vector3.zero;
+    private Vector3 endPosition;
+     private void ApplyKnockbackForce()
+    {
+        transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
+    }
+
+    public void FreezeUnitMovement(float freezeTime, Vector3 knockbackDirection, Vector3 explosivePosition, float explosionRange)
+    {
+        this.knockbackDirection = knockbackDirection;
+        endPosition = transform.position + knockbackDirection * (explosionRange - (transform.position - explosivePosition).magnitude);
+        freezeMovement = true;
+        this.freezeTime = freezeTime;
+    }
     #endregion
 
 
@@ -151,6 +199,11 @@ public class EnemyUnit : MonoBehaviour, IDamageable
             OnUnitDead?.Invoke(this); //Subscribed by the HordeFormation
             hordeFormation.units.Remove(this);
         }
+    }
+
+    public Vector3 GetPosition()
+    {
+        return transform.position;
     }
     #endregion
 
