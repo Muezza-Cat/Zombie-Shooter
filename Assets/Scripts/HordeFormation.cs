@@ -5,7 +5,7 @@ using UnityEngine;
 public class HordeFormation : MonoBehaviour
 {
     private HordeManager hordeManager;
-    private HordeController hordeController;
+    [HideInInspector] public HordeController hordeController;
     
 
     [Header("Important List")]
@@ -26,6 +26,7 @@ public class HordeFormation : MonoBehaviour
 
     private void Start()
     {
+        //hordeManager = HordeManager.Instance;
         PositionInitializer();
 
         if (units.Count == 0) this.gameObject.SetActive(false);

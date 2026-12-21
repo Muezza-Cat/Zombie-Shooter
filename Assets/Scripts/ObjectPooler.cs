@@ -14,6 +14,7 @@ public class ObjectPooler : MonoBehaviour
 
     [SerializeField] private List<GameObject> enemyUnitTypes; //Prefabs of enemy initialized via inspector;
 
+    //Set Manually based on the elements of the enemyUnitTypes list;
     public enum PoolKey
     {
         UnitType_1 = 0,
@@ -21,6 +22,7 @@ public class ObjectPooler : MonoBehaviour
         UnitType_3,
     }
     private int poolKeysCount;
+
     public const int poolkeyDistributionCount = 2; //Important : how many hordes get the same poolkey at maximum;
 
 

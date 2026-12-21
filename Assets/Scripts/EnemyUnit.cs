@@ -21,6 +21,12 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     private float randomSpeedCalculationElapsedTime = 3f;
 
 
+    /* BASIC PLAN FOR UPGRADE:
+     * Enemy Unit overrides it's position based on which type of unit it is.
+     * If it's a meele combatant or bomber then it'll just fight normally but,
+     * if it's a gun man or grenader then it'll stay far and act accordingly;
+     */
+
 
 
     public void InitializeUnit(HordeFormation hordeFormation, float unitHealth, float moveSpeed)

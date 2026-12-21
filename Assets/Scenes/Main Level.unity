@@ -685,7 +685,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &150466836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1621,12 +1621,11 @@ MonoBehaviour:
     homeTransform: {fileID: 1763810000}
   - hordeController: {fileID: 666332399}
     homeTransform: {fileID: 1414712039}
-  - hordeController: {fileID: 150466836}
-    homeTransform: {fileID: 1209660621}
   enemyLayer:
     serializedVersion: 2
     m_Bits: 8
   updateRatePerSec: 6
+  hordeCount: 0
 --- !u!1 &478320328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2206,7 +2205,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &666332399
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2538,7 +2537,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &724941125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8977,7 +8976,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1124633843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10589,7 +10588,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1509711765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10680,7 +10679,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1522015513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11514,7 +11513,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1767938165
 MonoBehaviour:
   m_ObjectHideFlags: 0

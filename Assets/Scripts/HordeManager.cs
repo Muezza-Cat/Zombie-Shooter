@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-
+[DefaultExecutionOrder(-100)]
 public class HordeManager : MonoBehaviour
 {
     #region Singleton
@@ -12,6 +12,15 @@ public class HordeManager : MonoBehaviour
     #region Events
     public event Action<HordeFormation, int> OnHordeDead;
     #endregion
+
+
+    /*public enum DifficultyLevel
+    {
+        Easy = 0,
+        Medium,
+        Hard
+    }
+    public DifficultyLevel difficultyLevel;*/
 
 
     [Header("Reference")]
@@ -57,29 +66,40 @@ public class HordeManager : MonoBehaviour
 
         poolkey_KeyCounts = new List<PoolKey_KeyCount>();
         hordeControllers = new List<HordeController>();
-        //availableHordeControllers = new List<HordeController>();
+        availableHordeControllers = new List<HordeController>();
 
 
         foreach (Horde_Home hordeHome in horde_Homes)
         {
+            hordeHome.hordeController.gameObject.SetActive(false);
             hordeControllers.Add(hordeHome.hordeController);
         }
 
 
-
-        foreach (HordeController hordeController in GetHordeControllerList())
+        //Refresh the values for the new wave;
+        GetAvailableHordeControllers();
+        foreach (HordeController hordeController in /*GetHordeControllerList()*/ availableHordeControllers)
         {
             hordeController.GetComponent<HordeFormation>().SetHordeManager(this);
+            hordeController.gameObject.SetActive(true);
         }
+
 
         AssignPoolKeysToHordeControllers();
     }
 
 
+    /*BASIC PLAN FOR UPGRADE;
+     * Reorder the UnitTypes on the basis of difficulty and then assign them based on difficulty of the wave;
+     * if wave number is less than 'x' then it's easy so just distribute the first 'n1' key group
+     * if wave number is less than 'y' but more than or equal to 'x' then it's medium difficulty. so, let them distribute 'n2' key group
+     * if wave number is less than 'z' but more than or equal to 'y' then it's hard difficulty. so, let them distribute 'n3' key group
+     * if wave number is more than or equal to 'z' then it's extreme difficulty. so, let them only use the hardest unit types in the inventory;
+     */
+
     private void AssignPoolKeysToHordeControllers()
     {
-        //Initialize List;
-        if (GetHordeControllerList().Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
+        if (availableHordeControllers.Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
         {
             Debug.LogError("More HordeController in the scene than available keys, please add more poolkeys or increase the poolkeyDistributionCount");
             return;
@@ -92,7 +112,7 @@ public class HordeManager : MonoBehaviour
         }
 
         //Assigning Random PoolKey;
-        foreach (HordeController hordeController in GetHordeControllerList())
+        foreach (HordeController hordeController in availableHordeControllers)
         {
             while (true)
             {
@@ -128,13 +148,22 @@ public class HordeManager : MonoBehaviour
     {
         if (WaveManager.Instance.RemainingRespawnableUnitCount <= 0) return;
 
-        foreach (Horde_Home hordeHome in horde_Homes)
+        /*foreach (Horde_Home hordeHome in horde_Homes)
         {
             if (!hordeHome.hordeController.GetHordeFormation().hasHordeInitialized) continue;
             if (hordeHome.hordeController.GetHordeFormation().units.Count <= 0)
             {
                 RespawnHorde(hordeHome.hordeController.GetHordeFormation(), hordeHome.homeTransform);
             } 
+        }*/
+
+        foreach (HordeController hordeController in availableHordeControllers)
+        {
+            if (!hordeController.GetHordeFormation().hasHordeInitialized) continue;
+            if(hordeController.GetHordeFormation().units.Count <= 0)
+            {
+                RespawnHorde(hordeController.GetHordeFormation(), GetHomeTransform(hordeController.GetHordeFormation()));
+            }
         }
     }
 
@@ -174,26 +203,20 @@ public class HordeManager : MonoBehaviour
         return hordeControllers;
     }
 
-    /*//Under Construction;
+
+    //Under Construction;
     [SerializeField] private int hordeCount;
     private List<HordeController> availableHordeControllers;
-    private void HordeCountHandler()
+    private void GetAvailableHordeControllers()
     {
         availableHordeControllers.Clear();
 
         hordeCount = UnityEngine.Random.Range(1, GetHordeControllerList().Count + 1);
 
-        //Disable all;
-        foreach (HordeController hordeController in GetHordeControllerList())
-        {
-            hordeController.gameObject.SetActive(false);
-        }
-
         //Enable only selective;
         for (int i = 0; i < hordeCount; i++)
         {
-            GetHordeControllerList()[i].gameObject.SetActive(true);
             availableHordeControllers.Add(GetHordeControllerList()[i]);
         }
-    }*/
+    }
 }

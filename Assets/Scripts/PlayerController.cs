@@ -74,7 +74,6 @@ public class PlayerController : MonoBehaviour, IDamageable
 
 
 
-    //Under Construction;
     //Health System;
     [SerializeField] private float fullHealth = 100;
 
