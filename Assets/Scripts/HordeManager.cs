@@ -25,8 +25,11 @@ public class HordeManager : MonoBehaviour
     public float rowSeparationDistance = 1f;
     public float columnSeparationDistance = 1f;
 
+    
+
     [Header("Horde List")]
     [SerializeField] private List<Horde_Home> horde_Homes;
+    private List<PoolKey_KeyCount> poolkey_KeyCounts;
 
     [Header("LayerMask")]
     public LayerMask enemyLayer;
@@ -34,8 +37,15 @@ public class HordeManager : MonoBehaviour
     [Serializable]
     public class Horde_Home
     {
-        public HordeFormation hordeFormation;
+        public HordeController hordeController;
         public Transform homeTransform;
+    }
+
+    [Serializable]
+    public class PoolKey_KeyCount
+    {
+        public ObjectPooler.PoolKey poolKey;
+        public int keyCount;
     }
 
 
@@ -44,6 +54,57 @@ public class HordeManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        poolkey_KeyCounts = new List<PoolKey_KeyCount>();
+        hordeControllers = new List<HordeController>();
+        //availableHordeControllers = new List<HordeController>();
+
+
+        foreach (Horde_Home hordeHome in horde_Homes)
+        {
+            hordeControllers.Add(hordeHome.hordeController);
+        }
+
+
+
+        foreach (HordeController hordeController in GetHordeControllerList())
+        {
+            hordeController.GetComponent<HordeFormation>().SetHordeManager(this);
+        }
+
+        AssignPoolKeysToHordeControllers();
+    }
+
+
+    private void AssignPoolKeysToHordeControllers()
+    {
+        //Initialize List;
+        if (GetHordeControllerList().Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
+        {
+            Debug.LogError("More HordeController in the scene than available keys, please add more poolkeys or increase the poolkeyDistributionCount");
+            return;
+        }
+
+        poolkey_KeyCounts.Clear();
+        foreach (ObjectPooler.PoolKey poolkey in Enum.GetValues(typeof(ObjectPooler.PoolKey)))
+        {
+            poolkey_KeyCounts.Add(new PoolKey_KeyCount() { poolKey = poolkey, keyCount = ObjectPooler.poolkeyDistributionCount });
+        }
+
+        //Assigning Random PoolKey;
+        foreach (HordeController hordeController in GetHordeControllerList())
+        {
+            while (true)
+            {
+                int randomPoolKeyIndex = UnityEngine.Random.Range(0, Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length);
+
+                if (poolkey_KeyCounts[randomPoolKeyIndex].keyCount <= 0) continue;
+
+                hordeController.poolKey = poolkey_KeyCounts[randomPoolKeyIndex].poolKey;
+                poolkey_KeyCounts[randomPoolKeyIndex].keyCount--;
+                break;
+            }
+        }
     }
 
 
@@ -69,10 +130,10 @@ public class HordeManager : MonoBehaviour
 
         foreach (Horde_Home hordeHome in horde_Homes)
         {
-            if (!hordeHome.hordeFormation.hasHordeInitialized) continue;
-            if (hordeHome.hordeFormation.units.Count <= 0)
+            if (!hordeHome.hordeController.GetHordeFormation().hasHordeInitialized) continue;
+            if (hordeHome.hordeController.GetHordeFormation().units.Count <= 0)
             {
-                RespawnHorde(hordeHome.hordeFormation, hordeHome.homeTransform);
+                RespawnHorde(hordeHome.hordeController.GetHordeFormation(), hordeHome.homeTransform);
             } 
         }
     }
@@ -100,21 +161,39 @@ public class HordeManager : MonoBehaviour
     {
         foreach (Horde_Home hordeHome in horde_Homes)
         {
-            if (hordeHome.hordeFormation == hordeFormation) return hordeHome.homeTransform;
+            if (hordeHome.hordeController.GetHordeFormation() == hordeFormation) return hordeHome.homeTransform;
         }
 
         return null; //else
     }
 
 
-    private List<HordeFormation> hordeFormations;
-    public List<HordeFormation> GetHordeFormationList()
+    private List<HordeController> hordeControllers;
+    public List<HordeController> GetHordeControllerList()
     {
-        foreach (Horde_Home hordeHome in horde_Homes)
+        return hordeControllers;
+    }
+
+    /*//Under Construction;
+    [SerializeField] private int hordeCount;
+    private List<HordeController> availableHordeControllers;
+    private void HordeCountHandler()
+    {
+        availableHordeControllers.Clear();
+
+        hordeCount = UnityEngine.Random.Range(1, GetHordeControllerList().Count + 1);
+
+        //Disable all;
+        foreach (HordeController hordeController in GetHordeControllerList())
         {
-            hordeFormations.Add(hordeHome.hordeFormation);
+            hordeController.gameObject.SetActive(false);
         }
 
-        return hordeFormations;
-    }
+        //Enable only selective;
+        for (int i = 0; i < hordeCount; i++)
+        {
+            GetHordeControllerList()[i].gameObject.SetActive(true);
+            availableHordeControllers.Add(GetHordeControllerList()[i]);
+        }
+    }*/
 }

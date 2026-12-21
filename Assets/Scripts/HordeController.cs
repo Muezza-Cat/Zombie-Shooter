@@ -5,10 +5,11 @@ using UnityEngine.AI;
 public class HordeController : MonoBehaviour
 {
     [Header("Main Horde Settings")]
-    [SerializeField] private ObjectPooler.PoolKey poolKey;
+    public ObjectPooler.PoolKey poolKey;
 
     [Header("Reference")]
     private NavMeshAgent agent;
+    private HordeFormation hordeFormation;
 
     [Header("LayerMask")]
     [SerializeField] private LayerMask interactableLayer;
@@ -17,6 +18,7 @@ public class HordeController : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        hordeFormation = GetComponent<HordeFormation>();
     }
 
 
@@ -51,5 +53,10 @@ public class HordeController : MonoBehaviour
     public LayerMask GetInteractableLayers()
     {
         return interactableLayer;
+    }
+
+    public HordeFormation GetHordeFormation()
+    {
+        return hordeFormation;
     }
 }

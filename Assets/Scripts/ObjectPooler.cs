@@ -21,6 +21,8 @@ public class ObjectPooler : MonoBehaviour
         UnitType_3,
     }
     private int poolKeysCount;
+    public const int poolkeyDistributionCount = 2; //Important : how many hordes get the same poolkey at maximum;
+
 
     private Dictionary<PoolKey, Queue<EnemyUnit>> UnitsPool;
 
@@ -35,14 +37,7 @@ public class ObjectPooler : MonoBehaviour
         poolKeysCount = Enum.GetValues(typeof(PoolKey)).Length;
 
         if (enemyUnitTypes.Count > poolKeysCount) enemyUnitTypes.RemoveRange(poolKeysCount, enemyUnitTypes.Count - poolKeysCount);
-
         InitializePool();
-    }
-
-
-    private void Start()
-    {
-        
     }
 
 
@@ -55,7 +50,7 @@ public class ObjectPooler : MonoBehaviour
         {
             Queue<EnemyUnit> queue = new Queue<EnemyUnit>();
 
-            for (int i = 0; i < unitCountInAPool; i++)
+            for (int i = 0; i < unitCountInAPool * poolkeyDistributionCount; i++)
             {
                 EnemyUnit unit = Instantiate(enemyUnitTypes[(int)poolKey], Vector3.zero, Quaternion.identity).GetComponent<EnemyUnit>();
                 unit.gameObject.SetActive(false);

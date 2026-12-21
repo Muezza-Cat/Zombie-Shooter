@@ -16,23 +16,24 @@ public class HordeFormation : MonoBehaviour
     public bool hasHordeInitialized = false;
 
 
-
-    private void Start()
+    private void Awake()
     {
-        hordeManager = HordeManager.Instance;
         hordeController = GetComponent<HordeController>();
 
         unitPositions = new List<Vector3>();
         units = new List<EnemyUnit>();
+    }
 
+    private void Start()
+    {
         PositionInitializer();
 
-        if(units.Count == 0) this.gameObject.SetActive(false);
+        if (units.Count == 0) this.gameObject.SetActive(false);
     }
 
     private void OnEnable()
     {
-        HordeManager.Instance.OnHordeDead += HordeManager_OnHordeDead;
+        hordeManager.OnHordeDead += HordeManager_OnHordeDead;
     }
 
 
@@ -128,18 +129,6 @@ public class HordeFormation : MonoBehaviour
         unit.InitializeUnit(this, Random.Range(crestHP, troughHP), position, Random.Range(crestMoveSpeed, troughMoveSpeed));
     }*/
 
-    private void InitializeHorde(Vector3 position)
-    {
-        Vector3 worldPosition = transform.TransformPoint(position);
-
-        EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.GetPoolKey(), worldPosition);
-        unit.OnUnitDead += Unit_OnUnitDead;
-        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), Random.Range(crestMoveSpeed, troughMoveSpeed));
-
-        AddUnit(unit);
-
-        WaveManager.Instance.UpdateRespawnableUnitCount(); //Testing Phase;
-    }
 
 
     private void ReassembleHorde(int unitCount)
@@ -158,6 +147,19 @@ public class HordeFormation : MonoBehaviour
     [SerializeField] private float troughHP = 1f;
     [SerializeField] private float crestMoveSpeed = 3f;
     [SerializeField] private float troughMoveSpeed = 6f;
+
+    private void InitializeHorde(Vector3 position)
+    {
+        Vector3 worldPosition = transform.TransformPoint(position);
+
+        EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, worldPosition);
+        unit.OnUnitDead += Unit_OnUnitDead;
+        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), Random.Range(crestMoveSpeed, troughMoveSpeed));
+
+        AddUnit(unit);
+
+        WaveManager.Instance.UpdateRespawnableUnitCount(); //Testing Phase;
+    }
     private void AssignUnitPosition()
     {
         for (int i = 0; i < units.Count; i++)
@@ -188,7 +190,7 @@ public class HordeFormation : MonoBehaviour
     {
         RemoveUnit(enemyUnit);
         enemyUnit.OnUnitDead -= Unit_OnUnitDead;
-        ObjectPooler.Instance.DespawnUnit(hordeController.GetPoolKey(), enemyUnit);
+        ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, enemyUnit);
     }
 
     private void HordeManager_OnHordeDead(HordeFormation hordeFormation, int unitCount)
@@ -196,5 +198,12 @@ public class HordeFormation : MonoBehaviour
         if (this != hordeFormation) return;
 
         ReassembleHorde(unitCount);
+    }
+
+
+    public void SetHordeManager(HordeManager hordeManager)
+    {
+        this.hordeManager = hordeManager;
+        Debug.Log("Set HordeManager in: " + this.gameObject.name);
     }
 }

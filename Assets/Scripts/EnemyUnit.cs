@@ -1,5 +1,4 @@
 using System;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 public class EnemyUnit : MonoBehaviour, IDamageable
@@ -51,7 +50,6 @@ public class EnemyUnit : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        //UnitMovementHandler();
         Fight();
         IndependentMovementHandler();
 
