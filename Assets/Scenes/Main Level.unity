@@ -362,7 +362,7 @@ Transform:
   m_GameObject: {fileID: 41534788}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.7, y: 1.5, z: 30.8}
+  m_LocalPosition: {x: -0.7, y: 1.5, z: -12.549999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -714,6 +714,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -894,7 +895,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.45758167, y: 0, z: 0, w: 0.8891676}
-  m_LocalPosition: {x: -0.7, y: 15.5, z: 20.8}
+  m_LocalPosition: {x: -0.7, y: 15.5, z: -22.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1523,7 +1524,7 @@ Transform:
   m_GameObject: {fileID: 444364309}
   serializedVersion: 2
   m_LocalRotation: {x: 0.45758164, y: 0, z: 0, w: 0.88916767}
-  m_LocalPosition: {x: -0.7, y: 15.5, z: 20.8}
+  m_LocalPosition: {x: -0.7, y: 15.5, z: -22.55}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1602,12 +1603,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef53b4ff7ca42f94693df27043f6e0ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeManager
+  difficultyMode: 2
   playerController: {fileID: 41534790}
   unitCountInHorde: 25
   rowCountInHorde: 5
   columnCountInHorde: 5
   rowSeparationDistance: 1
   columnSeparationDistance: 1
+  minPoolKeyIndex: 0
+  maxPoolKeyIndexForEasyMode: 0
+  maxPoolKeyIndexForMediumMode: 1
+  maxPoolKeyIndexForHardMode: 2
+  maxPoolKeyIndexForExtremeMode: 3
   horde_Homes:
   - hordeController: {fileID: 1522015516}
     homeTransform: {fileID: 1992166970}
@@ -1621,11 +1628,11 @@ MonoBehaviour:
     homeTransform: {fileID: 1763810000}
   - hordeController: {fileID: 666332399}
     homeTransform: {fileID: 1414712039}
+  rangedUnitPoolKeys: 0100000002000000
   enemyLayer:
     serializedVersion: 2
     m_Bits: 8
   updateRatePerSec: 6
-  hordeCount: 0
 --- !u!1 &478320328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2234,6 +2241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -2272,7 +2280,7 @@ Transform:
   m_GameObject: {fileID: 666332398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.5, y: 1.5, z: 42}
+  m_LocalPosition: {x: -24.5, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2566,6 +2574,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -2604,7 +2613,7 @@ Transform:
   m_GameObject: {fileID: 724941124}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.2, y: 1.5, z: 25}
+  m_LocalPosition: {x: 13.75, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9005,6 +9014,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -9043,7 +9053,7 @@ Transform:
   m_GameObject: {fileID: 1124633842}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.5, y: 1.5, z: 42}
+  m_LocalPosition: {x: -17.25, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10617,6 +10627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -10655,7 +10666,7 @@ Transform:
   m_GameObject: {fileID: 1509711764}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.25, y: 1.5, z: 42}
+  m_LocalPosition: {x: -5.75, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10692,9 +10703,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
-  hasHordeInitialized: 0
+  hasHordeInitialized: 1
   crestHP: 5
   troughHP: 1
   crestMoveSpeed: 3
@@ -10708,7 +10720,7 @@ Transform:
   m_GameObject: {fileID: 1522015512}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -22.3, y: 1.5, z: 41.8}
+  m_LocalPosition: {x: 22.5, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11542,6 +11554,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 656c2d5bca7276642a969c82f2aa499b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HordeFormation
+  hordeController: {fileID: 0}
   unitPositions: []
   units: []
   hasHordeInitialized: 0
@@ -11580,7 +11593,7 @@ Transform:
   m_GameObject: {fileID: 1767938164}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.4, y: 1.5, z: 42}
+  m_LocalPosition: {x: 8.75, y: 1.5, z: 45.75}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

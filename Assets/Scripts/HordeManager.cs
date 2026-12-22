@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-[DefaultExecutionOrder(-100)]
+
+
+
+[DefaultExecutionOrder(-10)]
 public class HordeManager : MonoBehaviour
 {
     #region Singleton
@@ -14,13 +17,14 @@ public class HordeManager : MonoBehaviour
     #endregion
 
 
-    /*public enum DifficultyLevel
+    public enum DifficultyMode
     {
         Easy = 0,
         Medium,
-        Hard
+        Hard,
+        //Extreme upcoming....
     }
-    public DifficultyLevel difficultyLevel;*/
+    public DifficultyMode difficultyMode;
 
 
     [Header("Reference")]
@@ -34,10 +38,18 @@ public class HordeManager : MonoBehaviour
     public float rowSeparationDistance = 1f;
     public float columnSeparationDistance = 1f;
 
+    [Tooltip("The Values of these variables must be changed when new unit types are introduced.")]
+    [SerializeField] private int minPoolKeyIndex = 0;
+    [SerializeField] private int maxPoolKeyIndexForEasyMode = 0;
+    [SerializeField] private int maxPoolKeyIndexForMediumMode = 1;
+    [SerializeField] private int maxPoolKeyIndexForHardMode = 2;
+    [SerializeField] private int maxPoolKeyIndexForExtremeMode = 3;
+
     
 
     [Header("Horde List")]
     [SerializeField] private List<Horde_Home> horde_Homes;
+    [SerializeField] private List<ObjectPooler.PoolKey> rangedUnitPoolKeys;
     private List<PoolKey_KeyCount> poolkey_KeyCounts;
 
     [Header("LayerMask")]
@@ -85,7 +97,7 @@ public class HordeManager : MonoBehaviour
         }
 
 
-        AssignPoolKeysToHordeControllers();
+        PoolKeyDistributor();
     }
 
 
@@ -97,7 +109,10 @@ public class HordeManager : MonoBehaviour
      * if wave number is more than or equal to 'z' then it's extreme difficulty. so, let them only use the hardest unit types in the inventory;
      */
 
-    private void AssignPoolKeysToHordeControllers()
+
+
+
+    /*private void AssignPoolKeysToHordeControllers()
     {
         if (availableHordeControllers.Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
         {
@@ -125,7 +140,7 @@ public class HordeManager : MonoBehaviour
                 break;
             }
         }
-    }
+    }*/
 
 
 
@@ -141,6 +156,62 @@ public class HordeManager : MonoBehaviour
         HordeStatusUpdater();
     }
 
+    #region PoolKey_Distributor Method
+    private void PoolKeyDistributor()
+    {
+        if (availableHordeControllers.Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount)
+        {
+            Debug.LogError("More HordeController in the scene than available keys, please add more poolkeys or increase the poolkeyDistributionCount");
+            return;
+        }
+
+        switch (difficultyMode)
+        {
+            default:
+            case DifficultyMode.Easy:
+                PoolKeyAssigner(minPoolKeyIndex, maxPoolKeyIndexForEasyMode);
+                break;
+            case DifficultyMode.Medium:
+                PoolKeyAssigner(minPoolKeyIndex, maxPoolKeyIndexForMediumMode);
+                break;
+            case DifficultyMode.Hard:
+                PoolKeyAssigner(minPoolKeyIndex, maxPoolKeyIndexForHardMode);
+                break;
+        }
+        //NOTE : ONLY ASSIGN THE STARTING KEYS BECAUSE THEY ARE THE WEAK UNITS;
+
+    }
+    private void PoolKeyAssigner(int minPoolKeyIndex, int maxPoolKeyIndex)
+    {
+        //Safety check;
+        if (maxPoolKeyIndex > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length) maxPoolKeyIndex = Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length;
+        if (minPoolKeyIndex < 0) maxPoolKeyIndex = 0;
+
+
+
+        //Still needs safety check if hordeController count is more than the available key count for this difficulty;
+        poolkey_KeyCounts.Clear();
+        foreach (ObjectPooler.PoolKey poolkey in Enum.GetValues(typeof(ObjectPooler.PoolKey)))
+        {
+            poolkey_KeyCounts.Add(new PoolKey_KeyCount() { poolKey = poolkey, keyCount = ObjectPooler.poolkeyDistributionCount });
+        }
+
+        //Assigning Random PoolKey;
+        foreach (HordeController hordeController in availableHordeControllers)
+        {
+            while (true)
+            {
+                int randomPoolKeyIndex = UnityEngine.Random.Range(minPoolKeyIndex, maxPoolKeyIndex + 1);
+
+                if (poolkey_KeyCounts[randomPoolKeyIndex].keyCount <= 0) continue;
+
+                hordeController.poolKey = poolkey_KeyCounts[randomPoolKeyIndex].poolKey;
+                poolkey_KeyCounts[randomPoolKeyIndex].keyCount--;
+                break;
+            }
+        }
+    }
+    #endregion
 
 
 
@@ -186,6 +257,10 @@ public class HordeManager : MonoBehaviour
         return playerController;
     }
 
+    public List<ObjectPooler.PoolKey> GetRangedUnitPoolKeys()
+    {
+        return rangedUnitPoolKeys;
+    }
     public Transform GetHomeTransform(HordeFormation hordeFormation)
     {
         foreach (Horde_Home hordeHome in horde_Homes)
@@ -204,10 +279,34 @@ public class HordeManager : MonoBehaviour
     }
 
 
-    //Under Construction;
-    [SerializeField] private int hordeCount;
+    //Horde Controllers for this wave;
+    private int hordeCount;
     private List<HordeController> availableHordeControllers;
     private void GetAvailableHordeControllers()
+    {
+        availableHordeControllers.Clear();
+
+        switch (difficultyMode)
+        {
+            default:
+            case DifficultyMode.Easy:
+                hordeCount = (maxPoolKeyIndexForEasyMode + 1) * ObjectPooler.poolkeyDistributionCount;
+                break;
+            case DifficultyMode.Medium:
+                hordeCount = (maxPoolKeyIndexForMediumMode + 1) * ObjectPooler.poolkeyDistributionCount;
+                break;
+            case DifficultyMode.Hard:
+                hordeCount = (maxPoolKeyIndexForHardMode + 1) * ObjectPooler.poolkeyDistributionCount;
+                break;
+        }
+
+        //Enable only selective;
+        for (int i = 0; i < hordeCount; i++)
+        {
+            availableHordeControllers.Add(GetHordeControllerList()[i]);
+        }
+    }
+    /*private void GetAvailableHordeControllers()
     {
         availableHordeControllers.Clear();
 
@@ -218,5 +317,5 @@ public class HordeManager : MonoBehaviour
         {
             availableHordeControllers.Add(GetHordeControllerList()[i]);
         }
-    }
+    }*/
 }
