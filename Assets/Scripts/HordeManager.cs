@@ -79,6 +79,9 @@ public class HordeManager : MonoBehaviour
         poolkey_KeyCounts = new List<PoolKey_KeyCount>();
         hordeControllers = new List<HordeController>();
         availableHordeControllers = new List<HordeController>();
+        playerPositionHistory = new Queue<Vector3>();
+
+        playerPositionHistoryCount = Mathf.FloorToInt(1 / Time.fixedDeltaTime);
 
 
         foreach (Horde_Home hordeHome in horde_Homes)
@@ -142,6 +145,15 @@ public class HordeManager : MonoBehaviour
         }
     }*/
 
+    private int playerPositionHistoryCount;
+    private Queue<Vector3> playerPositionHistory;
+
+    private void FixedUpdate()
+    {
+        playerPositionHistory.Enqueue(playerController.transform.position);
+
+        if (playerPositionHistory.Count > playerPositionHistoryCount) playerPositionHistory.Dequeue();
+    }
 
 
     //Update Limiter
@@ -231,7 +243,7 @@ public class HordeManager : MonoBehaviour
         foreach (HordeController hordeController in availableHordeControllers)
         {
             if (!hordeController.GetHordeFormation().hasHordeInitialized) continue;
-            if(hordeController.GetHordeFormation().units.Count <= 0)
+            if (hordeController.GetHordeFormation().units.Count <= 0)
             {
                 RespawnHorde(hordeController.GetHordeFormation(), GetHomeTransform(hordeController.GetHordeFormation()));
             }
@@ -256,6 +268,15 @@ public class HordeManager : MonoBehaviour
     {
         return playerController;
     }
+    public Vector3 GetPreviousPlayerPosition()
+    {
+        return playerPositionHistory.Peek();
+    }
+    public Queue<Vector3> GetPlayerPositionHistory()
+    {
+        return playerPositionHistory;
+    }
+
 
     public List<ObjectPooler.PoolKey> GetRangedUnitPoolKeys()
     {

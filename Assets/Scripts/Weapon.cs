@@ -34,7 +34,7 @@ public class Weapon : MonoBehaviour
 
         AmmunitionManager();
 
-        if (shootInput.sqrMagnitude < 0.4f * 0.4f) return;
+        if (shootInput.sqrMagnitude < 0.8f * 0.8f) return;
         Shoot();
     }
 

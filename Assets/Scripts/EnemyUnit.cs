@@ -5,16 +5,18 @@ public class EnemyUnit : MonoBehaviour, IDamageable
 {
     #region Events
     public event Action<EnemyUnit> OnUnitDead;
-    public event Action<float> OnHealthChanged;
+    public event Action OnHealthChanged;
     #endregion
 
     [Header("Reference")]
     private HordeFormation hordeFormation;
     private Vector3 targetPosition;
     private CapsuleCollider unitCollider;
+    private ParticleSystem bulletParticleSystem;
 
     [Header("Settings")]
-    private float unitHealth;
+    private float fullHealth;
+    private float currentHealth;
     private float moveSpeed = 3f;
 
     private float randomSpeedCalculationCooldownTime = 3f; //Once every 3 seconds;
@@ -29,11 +31,13 @@ public class EnemyUnit : MonoBehaviour, IDamageable
 
 
 
-    public void InitializeUnit(HordeFormation hordeFormation, float unitHealth, float moveSpeed)
+    public void InitializeUnit(HordeFormation hordeFormation, float fullHealth, float moveSpeed)
     {
         this.hordeFormation = hordeFormation;
-        this.unitHealth = unitHealth;
+        this.fullHealth = fullHealth;
         this.moveSpeed = moveSpeed;
+
+        currentHealth = fullHealth;
     }
 
     public void UpdatePosition(Vector3 targetPosition)
@@ -46,6 +50,7 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     private void Awake()
     {
         unitCollider = GetComponent<CapsuleCollider>();
+        bulletParticleSystem = GetComponentInChildren<ParticleSystem>();
     }
 
     private void Start()
@@ -56,8 +61,9 @@ public class EnemyUnit : MonoBehaviour, IDamageable
 
     private void Update()
     {
-        Fight();
+        Attack();
         IndependentMovementHandler();
+        IndependentRotationHandler();
 
         randomSpeedCalculationElapsedTime += Time.deltaTime;
         if (randomSpeedCalculationElapsedTime < randomSpeedCalculationCooldownTime) 
@@ -73,72 +79,71 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     private float rangedUnitRange = 11f;
 
     private float damageAmount = 2f;
-    private float rangedDamage = 5f;
 
-    private float hitRate = 2f;//How many times does it hit per second;
-    private float hitElapsedTime = 0f;
-    private void Fight()
+    private float attackElapsedTime = 0f;
+    private float attackRate = 1f;
+
+    //Needs modification;
+    private void Attack()
     {
-        if (IsARangedUnit())
-        {
-            Vector3 dirToPlayer = (HordeManager.Instance.GetPlayerController().transform.position - transform.position).normalized;
-            Physics.Raycast(transform.position, dirToPlayer, rangedUnitRange);
-        }
-        else
-        {
-            hitElapsedTime += Time.deltaTime;
-            if (hitElapsedTime < 1 / hitRate) return;
-            hitElapsedTime = 0f;
+        attackElapsedTime += Time.deltaTime;
+        if (attackElapsedTime < 1f / attackRate) return;
+        attackElapsedTime = 0f;
 
-            Collider[] colliders = Physics.OverlapSphere(transform.position, normalUnitRange, HordeManager.Instance.enemyLayer);
-            if (colliders.Length == 0) return;
-
-            foreach (Collider collider in colliders)
-            {
-                if (collider.TryGetComponent<IDamageable>(out IDamageable iDamageable)) iDamageable.TakeDamage(damageAmount);
-            }
-        }
-    }
-    private float fireElapsedTime = 0f;
-    private void Fire(Vector3 direction, float rate)
-    {
-        fireElapsedTime += Time.deltaTime;
-        if (fireElapsedTime < 1 / rate) return;
-        fireElapsedTime = 0f;
-
-        if (Physics.Raycast(transform.position, direction,out RaycastHit hit, rangedDistance, HordeManager.Instance.enemyLayer))
+        switch (hordeFormation.hordeController.poolKey)
         {
-            PlayerController playerController;
-            if (hit.collider.TryGetComponent<PlayerController>(out playerController))
-            {
-                playerController.TakeDamage(rangedDamage);
-            }
+            default:
+            case ObjectPooler.PoolKey.UnitType_1:
+                //Let unit type 1 is swords man.
+                MeleeCombat();
+                break;
+            case ObjectPooler.PoolKey.UnitType_2:
+                //Let unit type 2 is gun man.
+                Fire();
+                break;
+            case ObjectPooler.PoolKey.UnitType_3:
+                //Let unit type 3 is gun man too;
+                Fire();
+                break;
         }
     }
 
-    /*private void Fight()
-    {
-        hitElapsedTime += Time.deltaTime;
-        if (hitElapsedTime < 1 / hitRate) return;
-        hitElapsedTime = 0f;
 
-        Collider[] colliders = Physics.OverlapSphere(transform.position, attackRange, HordeManager.Instance.enemyLayer);
+    private void MeleeCombat()
+    {
+        Collider[] colliders = Physics.OverlapSphere(transform.position, normalUnitRange, HordeManager.Instance.enemyLayer);
         if (colliders.Length == 0) return;
 
         foreach (Collider collider in colliders)
         {
             if (collider.TryGetComponent<IDamageable>(out IDamageable iDamageable)) iDamageable.TakeDamage(damageAmount);
         }
-    }*/
+    }
+    private void Fire()
+    {
+        Vector3 dirToPlayer = HordeManager.Instance.GetPreviousPlayerPosition() - transform.position;
+        float sqrDstToPlayer = dirToPlayer.sqrMagnitude;
+
+        if (sqrDstToPlayer > rangedUnitRange * rangedUnitRange) return;
+        
+        if (bulletParticleSystem != null) bulletParticleSystem.Emit(1);
+        //Improvement Proposal : use coroutines for delayed damage or checking to ensure precise sync between the particle hit and damage;
+        //Randomize hit time for all units, player gets one shotted if is in the range and doesn't move;
+        if (Physics.Raycast(transform.position, dirToPlayer, out RaycastHit hit, rangedUnitRange, HordeManager.Instance.enemyLayer))
+        {
+            Debug.Log(hit.collider.name);
+            if (hit.collider.TryGetComponent<IDamageable>(out IDamageable iDamageable))
+            {
+                Debug.Log("Hitting the player");
+                iDamageable.TakeDamage(damageAmount);
+            }
+        }
+    }
+
 
 
     #region UnitMovement
     private bool freezeMovement = false;
-    private void UnitMovementHandler()
-    {
-        transform.position = Vector3.MoveTowards(transform.position, targetPosition, Time.deltaTime * moveSpeed);
-    }
-
 
     private bool canMove;
     private float radius = 0.5f; //Radius of the capsule cast;
@@ -149,6 +154,7 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     [SerializeField] private float doomTime = 10f;
     [SerializeField] private float doomTimer = 0f;
 
+    private Vector3 lookDir;
     private float freezeTime = 1f;
     private float elapsedFreezeTime = 0f;
     private float rangedDistance = 10f;
@@ -181,6 +187,21 @@ public class EnemyUnit : MonoBehaviour, IDamageable
             else Move();
         }
     }
+    private void IndependentRotationHandler()
+    {
+        Vector3 dirToTargetPos = targetPosition - transform.position;
+        Vector3 dirToPlayer = HordeManager.Instance.GetPreviousPlayerPosition() - transform.position;
+        lookDir = (dirToPlayer.sqrMagnitude <= rangedUnitRange * rangedUnitRange)? dirToPlayer : dirToTargetPos;
+
+        lookDir.y = 0f;
+
+        if (lookDir.sqrMagnitude > 0.001f)
+        {
+            Quaternion lookRot = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(lookDir), 360f * Time.deltaTime);
+            transform.rotation = lookRot;
+        }
+    }
+
 
     //Testing;
     private bool IsARangedUnit()
@@ -236,65 +257,11 @@ public class EnemyUnit : MonoBehaviour, IDamageable
         //No Movement, just rotation and fire at player;
     }
 
-    /*private void IndependentMovementHandler()
-    {
-        if (freezeMovement) //Freeze Movement;
-        {
-            if(knockbackDirection != Vector3.zero) ApplyKnockbackForce();
-
-            elapsedFreezeTime += Time.deltaTime;
-            if (elapsedFreezeTime < freezeTime) return;
-            elapsedFreezeTime = 0f;
-            freezeMovement = false;
-        }
-        
-        Vector3 moveDirection = (targetPosition - transform.position).normalized;
-        Vector3 p1 = transform.position + Vector3.up * +0.5f;
-        Vector3 p2 = transform.position + Vector3.up * -0.5f;
-
-        canMove = !Physics.CapsuleCast(p1, p2, radius, moveDirection, out RaycastHit hit, castDistance);
-
-        if (canMove)
-        {
-            transform.position = Vector3.MoveTowards(transform.position, targetPosition, Time.deltaTime * moveSpeed);
-            unitCollider.enabled = true;
-        }
-        //Only if the way is not clear;
-        else
-        {
-            Vector3 rightToNormal = Vector3.Cross(hit.normal, Vector3.up).normalized;
-            Vector3 leftToNormal = -rightToNormal;
-
-
-            //Check Right;
-            if (Vector3.Dot(rightToNormal, moveDirection) >= 0f
-            && !Physics.CapsuleCast(p1, p2, radius - 0.2f, rightToNormal, castDistance))
-            {
-                transform.position = Vector3.MoveTowards(transform.position, transform.position + rightToNormal, Time.deltaTime * moveSpeed);
-                doomTimer = 0f;
-            }
-
-            //Check Left;
-            else if (Vector3.Dot(leftToNormal, moveDirection) >= 0f
-            && !Physics.CapsuleCast(p1, p2, radius - 0.2f, leftToNormal, castDistance))
-            {
-                transform.position = Vector3.MoveTowards(transform.position, transform.position + leftToNormal, Time.deltaTime * moveSpeed);
-                doomTimer = 0f;
-            }
-            //Testing;
-            else
-            {
-                doomTimer += Time.deltaTime;
-                if (doomTimer < doomTime) return;
-                hordeFormation.RemoveUnit(this);
-            }
-        }
-    }*/
-
+    
 
     private Vector3 knockbackDirection = Vector3.zero;
     private Vector3 endPosition;
-     private void ApplyKnockbackForce()
+    private void ApplyKnockbackForce()
     {
         transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
     }
@@ -307,7 +274,6 @@ public class EnemyUnit : MonoBehaviour, IDamageable
         this.freezeTime = freezeTime;
     }
     #endregion
-
 
     #region UnitSpeedHandler
     [Header("Speed Settings")]
@@ -322,10 +288,10 @@ public class EnemyUnit : MonoBehaviour, IDamageable
     #region OverriddenMethods
     public void TakeDamage(float damageAmount)
     {
-        unitHealth -= damageAmount;
+        currentHealth -= damageAmount;
 
-        OnHealthChanged?.Invoke(unitHealth); //Subscribed by HealthBar
-        if (unitHealth <= 0)
+        OnHealthChanged?.Invoke(); //Subscribed by HealthBar
+        if (currentHealth <= 0)
         {
             OnUnitDead?.Invoke(this); //Subscribed by the HordeFormation
             hordeFormation.units.Remove(this);
@@ -341,6 +307,10 @@ public class EnemyUnit : MonoBehaviour, IDamageable
 
     public float GetCurrentHealth()
     {
-        return unitHealth;
+        return currentHealth;
+    }
+    public float GetFullHealth()
+    {
+        return fullHealth;
     }
 }

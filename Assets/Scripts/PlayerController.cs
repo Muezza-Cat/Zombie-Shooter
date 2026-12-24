@@ -1,9 +1,15 @@
 using UnityEngine;
 using System;
+using Unity.VisualScripting;
 
 //Player Rotates normally when walking but the rotation is overridden by the shooting button;
 public class PlayerController : MonoBehaviour, IDamageable
 {
+    #region Event
+    public event Action OnHealthChanged;
+    #endregion
+
+
     [Header("Reference")]
     private CharacterController playerController;
 
@@ -75,7 +81,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
 
     //Health System;
-    [SerializeField] private float fullHealth = 100;
+    [SerializeField] private float fullHealth = 100f;
 
     private float currentHealth;
     public float CurrentHealth
@@ -95,22 +101,26 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
     }
 
-    private bool isDead = false;
     private void Death()
     {
-        isDead = true;
         this.gameObject.SetActive(false);
     }
 
     public void TakeDamage(float damageAmount)
     {
-        if (isDead || damageAmount <= 0) return;
+        if (damageAmount <= 0) return;
+
         CurrentHealth -= damageAmount;
+        OnHealthChanged?.Invoke();
     }
 
     public Vector3 GetPosition()
     {
         return transform.position;
+    }
+    public float GetFullHealth()
+    {
+        return fullHealth;
     }
 }
 
