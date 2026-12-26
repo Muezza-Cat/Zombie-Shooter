@@ -144,8 +144,6 @@ public class HordeFormation : MonoBehaviour
 
 
     [Header("Unit Settings")]
-    [SerializeField] private float crestHP = 5f;
-    [SerializeField] private float troughHP = 1f;
     [SerializeField] private float crestMoveSpeed = 3f;
     [SerializeField] private float troughMoveSpeed = 6f;
 
@@ -155,7 +153,7 @@ public class HordeFormation : MonoBehaviour
 
         EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, worldPosition);
         unit.OnUnitDead += Unit_OnUnitDead;
-        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), Random.Range(crestMoveSpeed, troughMoveSpeed));
+        unit.InitializeUnit(this, Random.Range(crestMoveSpeed, troughMoveSpeed));
 
         AddUnit(unit);
 

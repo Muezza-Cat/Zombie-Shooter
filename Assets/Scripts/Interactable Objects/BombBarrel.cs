@@ -13,10 +13,19 @@ public class BombBarrel : MonoBehaviour, IDamageable
     {
         health -= damageAmount;
         if (health > 0f) return;
-        gameObject.SetActive(false);
+
+        Death();
+    }
+    public void Death()
+    {
+        this.gameObject.SetActive(false);
     }
 
 
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
 
     
     private void OnDisable()

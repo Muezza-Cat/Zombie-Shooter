@@ -1,0 +1,204 @@
+using System;
+using UnityEngine;
+
+public abstract class EnemyUnit : MonoBehaviour, IDamageable
+{
+    #region Events
+    public event Action<EnemyUnit> OnUnitDead; //Events are implicitly public;
+    public event Action OnHealthChanged;
+    #endregion
+
+    #region Fields
+    [Header("Reference")]
+    protected CapsuleCollider unitCollider;
+    protected HordeFormation hordeFormation;
+    protected ParticleSystem bulletParticleSystem;
+
+    [Header("Unit Settings")]
+    [SerializeField] protected float fullHealth;
+    [SerializeField] protected float damageAmount = 1f;
+
+    protected float currentHealth;
+    [SerializeField] protected float moveSpeed = 3f;
+    [SerializeField] protected float attackRange = 11f;
+
+    [Header("Movement Settings")]
+    protected Vector3 targetPosition;
+
+    protected bool freezeMovement = false;
+    protected bool canMove;
+
+    [SerializeField] private float castRadius = 0.5f; //Radius of the capsule cast;
+    [SerializeField] private float castDistance = 0.5f; //Capsule cast distance;
+
+    [SerializeField] private float crestSpeed = 6.5f;
+    [SerializeField] private float troughSpeed = 4.5f;
+
+    [Header("Rotation Settings")]
+    protected Vector3 dirToTargetPos;
+
+    private float rotChangeDistance = 6f;
+    private float completeAngle = 360f;
+
+    [Header("Knockback Settings")]
+    protected Vector3 knockbackDirection = Vector3.zero;
+    protected Vector3 endPosition;
+
+    protected float freezeTime = 1f;
+    protected float elapsedFreezeTime = 0f;
+
+    #endregion
+
+
+    protected virtual void Awake()
+    {
+        unitCollider = GetComponent<CapsuleCollider>();  
+        hordeFormation = GetComponent<HordeFormation>();
+        bulletParticleSystem = GetComponentInChildren<ParticleSystem>();
+    }
+    protected virtual void OnEnable()
+    {
+        currentHealth = fullHealth;
+    }
+    protected virtual void Start()
+    {
+        SetRandomSpeed();
+    }
+
+
+    #region Common_Methods
+    protected void IndependentMovementHandler(bool isRangedUnit, Action knockbackForce)
+    {
+        if (freezeMovement) //Freeze Movement;
+        {
+            if (knockbackDirection != Vector3.zero) knockbackForce?.Invoke();
+
+            elapsedFreezeTime += Time.deltaTime;
+            if (elapsedFreezeTime < freezeTime) return;
+            elapsedFreezeTime = 0f;
+
+            freezeMovement = false;
+        }
+
+        if (!isRangedUnit)
+        {
+            Move();
+            return;
+        }
+
+
+        float sqrDstToPlayer = (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude;
+        if (sqrDstToPlayer > attackRange * attackRange) Move();
+    }
+    private void Move()
+    {
+        Vector3 moveDirection = (targetPosition - transform.position).normalized;
+        Vector3 p1 = transform.position + Vector3.up * +0.5f;
+        Vector3 p2 = transform.position + Vector3.up * -0.5f;
+
+        canMove = !Physics.CapsuleCast(p1, p2, castRadius, moveDirection, out RaycastHit hit, castDistance, hordeFormation.hordeController.GetInteractableLayers());
+
+        if (canMove)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, targetPosition, Time.deltaTime * moveSpeed);
+            unitCollider.enabled = true;
+        }
+        //Only if the way is not clear;
+        else
+        {
+            Vector3 rightToNormal = Vector3.Cross(hit.normal, Vector3.up).normalized;
+            Vector3 leftToNormal = -rightToNormal;
+
+
+            //Check Right;
+            if (Vector3.Dot(rightToNormal, moveDirection) >= 0f
+            && !Physics.CapsuleCast(p1, p2, castRadius - 0.2f, rightToNormal, castDistance, hordeFormation.hordeController.GetInteractableLayers()))
+            {
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + rightToNormal, Time.deltaTime * moveSpeed);
+                //doomTimer = 0f;
+            }
+
+            //Check Left;
+            else if (Vector3.Dot(leftToNormal, moveDirection) >= 0f
+            && !Physics.CapsuleCast(p1, p2, castRadius - 0.2f, leftToNormal, castDistance, hordeFormation.hordeController.GetInteractableLayers()))
+            {
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + leftToNormal, Time.deltaTime * moveSpeed);
+                //doomTimer = 0f;
+            }
+        }
+    }
+    protected void IndependentRotationHandler()
+    {
+        Vector3 dirToTargetPos = targetPosition - transform.position;
+        Vector3 lookDir = (dirToTargetPos.sqrMagnitude >= rotChangeDistance * rotChangeDistance) ? dirToTargetPos : HordeManager.Instance.GetPlayerController().transform.position - transform.position;
+
+        if (lookDir.sqrMagnitude > 0.001f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(lookDir), completeAngle * Time.deltaTime);
+    }
+    public void InitializeUnit(HordeFormation hordeFormation, float moveSpeed)
+    {
+        this.hordeFormation = hordeFormation;
+        this.moveSpeed = moveSpeed;
+    }
+    public void UpdatePosition(Vector3 targetPosition)
+    {
+        this.targetPosition = targetPosition;
+    }
+
+    public void SetSpawnPosition(Vector3 spawnPosition)
+    {
+        this.gameObject.transform.position = spawnPosition;
+    }
+    protected void SetRandomSpeed()
+    {
+        moveSpeed = UnityEngine.Random.Range(troughSpeed, crestSpeed);
+    }
+
+    public float GetCurrentHealth()
+    {
+        return currentHealth;
+    }
+    public float GetFullHealth()
+    {
+        return fullHealth;
+    }
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
+
+    public void ToggleActivity(bool enable)
+    {
+        this.gameObject.SetActive(enable);
+    }
+
+    public void TakeDamage(float damageAmount)
+    {
+        currentHealth -= damageAmount;
+
+        OnHealthChanged?.Invoke();
+        if (currentHealth <= 0f)
+        {
+            Death();
+        }
+    }
+    public void Death()
+    {
+        //Still need to Add Audio, Animation etc.
+        OnUnitDead?.Invoke(this);
+        this.gameObject.SetActive(false);
+    }
+
+    public void FreezeUnitMovement(float freezeTime, Vector3 knockbackDirection, Vector3 explosivePosition, float explosionRange)
+    {
+        this.knockbackDirection = knockbackDirection;
+        endPosition = transform.position + knockbackDirection * (explosionRange - (transform.position - explosivePosition).magnitude);
+
+        freezeMovement = true;
+        this.freezeTime = freezeTime;
+    }
+    public void ApplyKnockbackForce()
+    {
+        transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
+    }
+    #endregion
+}

@@ -537,7 +537,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!1 &144939397
 GameObject:
@@ -588,7 +588,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &144939400
 BoxCollider:
@@ -7989,7 +7989,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &759298637
 BoxCollider:
@@ -13806,7 +13806,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &1025895106
 BoxCollider:
@@ -14214,7 +14214,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &1067685193
 BoxCollider:
@@ -14794,7 +14794,7 @@ GameObject:
   - component: {fileID: 1205311539}
   - component: {fileID: 1205311538}
   - component: {fileID: 1205311537}
-  - component: {fileID: 1205311536}
+  - component: {fileID: 1205311541}
   m_Layer: 6
   m_Name: EnemyUnitPrefab2
   m_TagString: Untagged
@@ -14802,22 +14802,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1205311536
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1205311535}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 151eb4bd57fc27344b2bbadd718c814a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unit
-  doomTime: 3
-  doomTimer: 0
-  crestSpeed: 6
-  troughSpeed: 4
 --- !u!136 &1205311537
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -14916,6 +14900,27 @@ Transform:
   - {fileID: 1329361290}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1205311541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205311535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec094e9d37756d49a20d0271c23ca97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ranged
+  fullHealth: 50
+  damageAmount: 1
+  moveSpeed: 3
+  attackRange: 11
+  castRadius: 0.5
+  castDistance: 0.5
+  crestSpeed: 4.5
+  troughSpeed: 6.5
+  fireRate: 2
 --- !u!1 &1209660620
 GameObject:
   m_ObjectHideFlags: 0
@@ -19999,7 +20004,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &1356372790
 BoxCollider:
@@ -20588,7 +20593,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &1449868453
 BoxCollider:
@@ -21648,7 +21653,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
   health: 5
   damageAmount: 3
-  explosionRadius: 7.5
+  explosionRadius: 15
   enemyStunTime: 1
 --- !u!65 &1734886898
 BoxCollider:
@@ -21863,7 +21868,7 @@ GameObject:
   - component: {fileID: 1789443517}
   - component: {fileID: 1789443516}
   - component: {fileID: 1789443515}
-  - component: {fileID: 1789443514}
+  - component: {fileID: 1789443519}
   m_Layer: 6
   m_Name: EnemyUnitPrefab3
   m_TagString: Untagged
@@ -21871,22 +21876,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1789443514
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789443513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 151eb4bd57fc27344b2bbadd718c814a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unit
-  doomTime: 3
-  doomTimer: 0
-  crestSpeed: 6
-  troughSpeed: 4
 --- !u!136 &1789443515
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -21985,6 +21974,27 @@ Transform:
   - {fileID: 885784623}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1789443519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1789443513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec094e9d37756d49a20d0271c23ca97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ranged
+  fullHealth: 50
+  damageAmount: 1
+  moveSpeed: 3
+  attackRange: 11
+  castRadius: 0.5
+  castDistance: 0.5
+  crestSpeed: 4.5
+  troughSpeed: 6.5
+  fireRate: 2
 --- !u!1 &1802235700
 GameObject:
   m_ObjectHideFlags: 0
@@ -22574,13 +22584,18 @@ MonoBehaviour:
   m_GameObject: {fileID: 1997075224}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 151eb4bd57fc27344b2bbadd718c814a, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d828dde603b06a4c9eadcae83a380cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Unit
-  doomTime: 3
-  doomTimer: 0
-  crestSpeed: 6
-  troughSpeed: 4
+  m_EditorClassIdentifier: Assembly-CSharp::Infantry
+  fullHealth: 5
+  damageAmount: 1
+  moveSpeed: 3
+  attackRange: 11
+  castRadius: 0.5
+  castDistance: 0.5
+  crestSpeed: 4.5
+  troughSpeed: 6.5
+  hitRate: 1
 --- !u!1 &2069607509
 GameObject:
   m_ObjectHideFlags: 0

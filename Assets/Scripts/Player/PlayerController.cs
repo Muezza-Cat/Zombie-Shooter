@@ -57,6 +57,17 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void MovementHandler()
     {
+        if (freezeMovement)
+        {
+            if (knockbackDirection != Vector3.zero) ApplyKnockbackForce();
+
+            elapsedFreezeTime += Time.deltaTime;
+            if (elapsedFreezeTime < freezeTime) return;
+            elapsedFreezeTime = 0f;
+
+            freezeMovement = false;
+        }
+
         if (movementDirection.sqrMagnitude < 0.02f) return;
 
         playerController.Move(movementDirection * Time.deltaTime * moveSpeed);
@@ -101,7 +112,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
     }
 
-    private void Death()
+    public void Death()
     {
         this.gameObject.SetActive(false);
     }
@@ -121,6 +132,26 @@ public class PlayerController : MonoBehaviour, IDamageable
     public float GetFullHealth()
     {
         return fullHealth;
+    }
+
+
+    [Header("Knockback Settings")]
+    protected Vector3 knockbackDirection = Vector3.zero;
+    protected Vector3 endPosition;
+    private bool freezeMovement;
+    private float freezeTime;
+    private float elapsedFreezeTime = 0f;
+    public void FreezeUnitMovement(float freezeTime, Vector3 knockbackDirection, Vector3 explosivePosition, float explosionRange)
+    {
+        this.knockbackDirection = knockbackDirection;
+        endPosition = transform.position + knockbackDirection * (explosionRange - (transform.position - explosivePosition).magnitude);
+
+        freezeMovement = true;
+        this.freezeTime = freezeTime;
+    }
+    public void ApplyKnockbackForce()
+    {
+        transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
     }
 }
 

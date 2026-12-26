@@ -55,7 +55,7 @@ public class ObjectPooler : MonoBehaviour
             for (int i = 0; i < unitCountInAPool * poolkeyDistributionCount; i++)
             {
                 EnemyUnit unit = Instantiate(enemyUnitTypes[(int)poolKey], Vector3.zero, Quaternion.identity).GetComponent<EnemyUnit>();
-                unit.gameObject.SetActive(false);
+                unit.ToggleActivity(false);
                 queue.Enqueue(unit);
             }
 
@@ -67,8 +67,8 @@ public class ObjectPooler : MonoBehaviour
     public EnemyUnit SpawnUnit(PoolKey poolKey, Vector3 spawnPosition)
     {
         EnemyUnit unitToSpawn = UnitsPool[poolKey].Dequeue();
-        unitToSpawn.transform.position = spawnPosition;
-        unitToSpawn.gameObject.SetActive(true);
+        unitToSpawn.SetSpawnPosition(spawnPosition);
+        unitToSpawn.ToggleActivity(true);
         return unitToSpawn;
     }
 
@@ -79,8 +79,8 @@ public class ObjectPooler : MonoBehaviour
         WaveManager.Instance.UpdateRemainingUnitCount();
 
         UnitsPool[poolKey].Enqueue(unitToDespawn);   
-        unitToDespawn.gameObject.SetActive(false);
-        unitToDespawn.transform.position = Vector3.zero;
+        unitToDespawn.ToggleActivity(false);
+        unitToDespawn.SetSpawnPosition(Vector3.zero);
     }
 
     //Accessors Methods
