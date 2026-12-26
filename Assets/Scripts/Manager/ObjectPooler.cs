@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using UnityEngine;
+using NUnit.Framework;
 
 
 
@@ -35,6 +36,7 @@ public class ObjectPooler : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        enemyUnits = new List<EnemyUnit>();
 
         poolKeysCount = Enum.GetValues(typeof(PoolKey)).Length;
 
@@ -55,6 +57,7 @@ public class ObjectPooler : MonoBehaviour
             for (int i = 0; i < unitCountInAPool * poolkeyDistributionCount; i++)
             {
                 EnemyUnit unit = Instantiate(enemyUnitTypes[(int)poolKey], Vector3.zero, Quaternion.identity).GetComponent<EnemyUnit>();
+                enemyUnits.Add(unit);
                 unit.ToggleActivity(false);
                 queue.Enqueue(unit);
             }
@@ -87,5 +90,25 @@ public class ObjectPooler : MonoBehaviour
     public int GetUnitCountInAPool()
     {
         return unitCountInAPool;
+    }
+
+    private int totalUnitCountInPool;
+    private List<EnemyUnit> enemyUnits;
+    public int GetTotalUnitCountInThePool()
+    {
+        for (int i = 0; i < Enum.GetValues(typeof(PoolKey)).Length * 2; i++)
+        {
+            for (int j = 0; j < unitCountInAPool; j++)
+            {
+                totalUnitCountInPool++;
+            }
+        }
+
+        return totalUnitCountInPool;
+    }
+
+    public List<EnemyUnit> GetEnemyUnitsInTheSceneList()
+    {
+        return enemyUnits;
     }
 }

@@ -101,8 +101,18 @@ public class HordeManager : MonoBehaviour
 
 
         PoolKeyDistributor();
+
+
     }
 
+    private void Start()
+    {
+        //Testing;
+        enemyUnits = new List<EnemyUnit>();
+        enemyUnits = ObjectPooler.Instance.GetEnemyUnitsInTheSceneList();
+        enemyUnitCount = enemyUnits.Count;
+        sqrPersonalSpaceRadii = 0.6f * 0.6f;
+    }
 
     /*BASIC PLAN FOR UPGRADE;
      * Reorder the UnitTypes on the basis of difficulty and then assign them based on difficulty of the wave;
@@ -161,6 +171,8 @@ public class HordeManager : MonoBehaviour
     private float ongoingTimer = 0f;
     private void Update()
     {
+        PushFellowsTooClose();
+
         ongoingTimer += Time.deltaTime;
         if (ongoingTimer < 1f / updateRatePerSec) return;
         ongoingTimer = 0f;
@@ -339,4 +351,29 @@ public class HordeManager : MonoBehaviour
             availableHordeControllers.Add(GetHordeControllerList()[i]);
         }
     }*/
+    //Testing
+    private float sqrPersonalSpaceRadii;
+    private int enemyUnitCount;
+
+    private List<EnemyUnit> enemyUnits;
+    protected void PushFellowsTooClose()
+    {
+        //enemyUnitCount must be changed to the active units in the scene ASAP; not all in the pool must be included here;
+        for (int i = 0; i < enemyUnitCount; i++)
+        {
+            if (!enemyUnits[i].isActiveAndEnabled) continue;
+            for (int j = 0; j < enemyUnitCount; j++)
+            {
+                if (j == i || !enemyUnits[j].isActiveAndEnabled) continue;
+
+                Vector3 pushDirection = (enemyUnits[j].transform.position - enemyUnits[i].transform.position);
+
+                if (pushDirection.sqrMagnitude > sqrPersonalSpaceRadii) continue;
+
+                float sqrPushDistance = sqrPersonalSpaceRadii - pushDirection.sqrMagnitude;
+
+                if (!enemyUnits[j].isOnEdge) enemyUnits[j].Push(pushDirection.normalized * Mathf.Sqrt(sqrPersonalSpaceRadii), Mathf.Sqrt(sqrPushDistance));
+            }
+        }
+    }
 }

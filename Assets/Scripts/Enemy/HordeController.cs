@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
-
+using System.Collections.Generic;
 
 public class HordeController : MonoBehaviour
 {
@@ -19,6 +19,8 @@ public class HordeController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         hordeFormation = GetComponent<HordeFormation>();
+
+        pathCorners = new List<Vector3>();
     }
 
 
@@ -30,18 +32,33 @@ public class HordeController : MonoBehaviour
 
 
     private float navMeshSampleRadius = 2f; //Must be more than half the height of the controller otherwise the navmesh surface won't be found because it samplePosition checks in a sphere of radius 'maxDistance'.
+    private Vector3 lastPlayerPosition;
+
+    private float pathUpdateRate = 3f;
+    private float timeSinceLastPathCalculation = 0f;
+
+    private List<Vector3> pathCorners;
     private void PlayerPositionChecker()
     {
         if (!agent.isActiveAndEnabled) return;
+        
+        timeSinceLastPathCalculation += Time.deltaTime;
+        if (timeSinceLastPathCalculation < 1f / pathUpdateRate) return;
+        timeSinceLastPathCalculation = 0f;
 
+        //Did player move or not;
         bool isPlayerInNavMesh = NavMesh.SamplePosition(HordeManager.Instance.GetPlayerController().transform.position, out NavMeshHit hit, navMeshSampleRadius, NavMesh.AllAreas);
         if (isPlayerInNavMesh)
         {
             agent.SetDestination(HordeManager.Instance.GetPlayerController().transform.position);
+            pathCorners.Clear();
+            pathCorners.AddRange(agent.path.corners);
+
+            lastPlayerPosition = HordeManager.Instance.GetPlayerController().transform.position;
         }
         else
         {
-            //Do Nothing;
+            agent.SetDestination(lastPlayerPosition);
         }
     }
 
@@ -49,14 +66,17 @@ public class HordeController : MonoBehaviour
     {
         return poolKey;
     }
-
     public LayerMask GetInteractableLayers()
     {
         return interactableLayer;
     }
-
     public HordeFormation GetHordeFormation()
     {
         return hordeFormation;
+    }
+
+    public List<Vector3> GetPathCorners()
+    {
+        return pathCorners;
     }
 }

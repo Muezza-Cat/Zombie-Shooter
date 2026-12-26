@@ -1,5 +1,7 @@
+using NUnit.Framework;
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 public abstract class EnemyUnit : MonoBehaviour, IDamageable
 {
@@ -55,6 +57,8 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         unitCollider = GetComponent<CapsuleCollider>();  
         hordeFormation = GetComponent<HordeFormation>();
         bulletParticleSystem = GetComponentInChildren<ParticleSystem>();
+
+
     }
     protected virtual void OnEnable()
     {
@@ -82,20 +86,93 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
         if (!isRangedUnit)
         {
-            Move();
+            MoveRemake();
             return;
         }
 
 
         float sqrDstToPlayer = (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude;
-        if (sqrDstToPlayer > attackRange * attackRange) Move();
+        if (sqrDstToPlayer > attackRange * attackRange) MoveRemake();
     }
-    private void Move()
+
+
+    float navmeshRaycastDistance = 0.6f;
+    public bool isOnEdge = false;
+    private void MoveRemake()
+    {
+        //using NavMesh.Raycast;  
+        // use ProjectOnPlane coz it gives us a slided version of the vector;
+        Vector3 targetDir = targetPosition - transform.position;
+        targetDir.y = 0f;
+
+        if (targetDir.sqrMagnitude < 0.1f * 0.1f) return;
+        targetDir.Normalize();
+
+        if (NavMesh.Raycast(transform.position, transform.position + targetDir * navmeshRaycastDistance, out NavMeshHit hit1, NavMesh.AllAreas))
+        {
+            isOnEdge = true;
+
+            Vector3 slidingDir = Vector3.ProjectOnPlane(targetDir, hit1.normal);
+            slidingDir.y = 0f;
+            slidingDir.Normalize();
+
+            if (slidingDir.sqrMagnitude < 0.01f) //If hits the navmesh straight dead 90 degrees;
+            {
+                //Start doom timer or move in some direction;
+            }
+
+            if (!NavMesh.Raycast(transform.position, transform.position + slidingDir * navmeshRaycastDistance, out NavMeshHit hit2, NavMesh.AllAreas))
+            {
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + slidingDir * navmeshRaycastDistance, Time.deltaTime * moveSpeed);
+            }
+            else if (!NavMesh.Raycast(transform.position, transform.position + -slidingDir * navmeshRaycastDistance, out NavMeshHit hit3, NavMesh.AllAreas))
+            {
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + -slidingDir * navmeshRaycastDistance, Time.deltaTime * moveSpeed);
+            }
+        }
+        else
+        {
+            Vector3 moveDirAfterPush = pushDirection * pushDistance + targetDir.normalized * moveSpeed;
+            moveDirAfterPush.y = 0f;
+
+            transform.position += moveDirAfterPush * Time.deltaTime;
+
+            isOnEdge = false;
+        }
+
+        pushDirection = Vector3.zero;
+    }
+
+
+    #region OlderMoveMethods
+    /*private void Move2()
+    {
+        Vector3 dirToTargetPos = targetPosition - transform.position;
+        dirToTargetPos.y = 0f;
+
+        Vector3 forwardVelocity = Vector3.zero;
+        if (dirToTargetPos.sqrMagnitude > 0.2f * 0.2f)
+        {
+            forwardVelocity = dirToTargetPos.normalized * moveSpeed;
+        }
+
+        Vector3 pushMovement = pushDirection * 1f;
+        Vector3 finalMovement = pushMovement + forwardVelocity;
+
+        transform.position += finalMovement * Time.deltaTime;
+
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        {
+            transform.position = new Vector3(hit.position.x, transform.position.y, hit.position.z);
+        }
+
+        pushDirection = Vector3.zero;   
+    }*/
+    /*private void Move1()
     {
         Vector3 moveDirection = (targetPosition - transform.position).normalized;
-        Vector3 p1 = transform.position + Vector3.up * +0.5f;
-        Vector3 p2 = transform.position + Vector3.up * -0.5f;
-
+        Vector3 p1 = transform.position + Vector3.up * +0.3f;
+        Vector3 p2 = transform.position + Vector3.up * -0.3f;
         canMove = !Physics.CapsuleCast(p1, p2, castRadius, moveDirection, out RaycastHit hit, castDistance, hordeFormation.hordeController.GetInteractableLayers());
 
         if (canMove)
@@ -111,7 +188,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
 
             //Check Right;
-            if (Vector3.Dot(rightToNormal, moveDirection) >= 0f
+            if (Vector3.Dot(rightToNormal, moveDirection) >= 0.02f
             && !Physics.CapsuleCast(p1, p2, castRadius - 0.2f, rightToNormal, castDistance, hordeFormation.hordeController.GetInteractableLayers()))
             {
                 transform.position = Vector3.MoveTowards(transform.position, transform.position + rightToNormal, Time.deltaTime * moveSpeed);
@@ -119,14 +196,22 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
             }
 
             //Check Left;
-            else if (Vector3.Dot(leftToNormal, moveDirection) >= 0f
+            else if (Vector3.Dot(leftToNormal, moveDirection) >= 0.02f
             && !Physics.CapsuleCast(p1, p2, castRadius - 0.2f, leftToNormal, castDistance, hordeFormation.hordeController.GetInteractableLayers()))
             {
                 transform.position = Vector3.MoveTowards(transform.position, transform.position + leftToNormal, Time.deltaTime * moveSpeed);
                 //doomTimer = 0f;
             }
+            else
+            {
+                //Don't move;
+                //Doom timer still yet to be installed;
+            }
         }
-    }
+    }*/
+    #endregion
+
+
     protected void IndependentRotationHandler()
     {
         Vector3 dirToTargetPos = targetPosition - transform.position;
@@ -134,6 +219,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
         if (lookDir.sqrMagnitude > 0.001f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(lookDir), completeAngle * Time.deltaTime);
     }
+
     public void InitializeUnit(HordeFormation hordeFormation, float moveSpeed)
     {
         this.hordeFormation = hordeFormation;
@@ -201,4 +287,15 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
     }
     #endregion
+
+
+
+    private Vector3 pushDirection;
+    private float pushDistance;
+    //The closer they are, the more is the push;
+    public void Push(Vector3 pushDirection, float pushDistance)
+    {
+        this.pushDirection += pushDirection;
+        this.pushDistance = pushDistance;
+    }
 }
