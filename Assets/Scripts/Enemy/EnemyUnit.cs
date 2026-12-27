@@ -1,12 +1,14 @@
-using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+
+
 
 public abstract class EnemyUnit : MonoBehaviour, IDamageable
 {
     #region Events
-    public event Action<EnemyUnit> OnUnitDead; //Events are implicitly public;
+    public event Action<EnemyUnit, bool> OnUnitDead; //Events are implicitly public;
     public event Action OnHealthChanged;
     #endregion
 
@@ -36,6 +38,8 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     [SerializeField] private float crestSpeed = 6.5f;
     [SerializeField] private float troughSpeed = 4.5f;
 
+    private float minRequiredSpeedMultiplier = 0.2f;
+
     [Header("Rotation Settings")]
     protected Vector3 dirToTargetPos;
 
@@ -48,7 +52,6 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
     protected float freezeTime = 1f;
     protected float elapsedFreezeTime = 0f;
-
     #endregion
 
 
@@ -57,18 +60,35 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         unitCollider = GetComponent<CapsuleCollider>();  
         hordeFormation = GetComponent<HordeFormation>();
         bulletParticleSystem = GetComponentInChildren<ParticleSystem>();
-
-
     }
     protected virtual void OnEnable()
     {
+        positions.Clear();
         currentHealth = fullHealth;
+
+        doomTimer = 0f;
+        totalDistanceTravelled = 0f;
+        timeSinceLastPositionEnqueue = 0f;
+
+        isStuck = false;
+
+        SetRandomSpeed();
+
+        minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
     }
     protected virtual void Start()
     {
         SetRandomSpeed();
+        minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
     }
 
+    protected virtual void Update()
+    {
+        IndependentRotationHandler();
+
+        CalculateDistanceTravelled();
+        HandleStuckCondition();
+    }
 
     #region Common_Methods
     protected void IndependentMovementHandler(bool isRangedUnit, Action knockbackForce)
@@ -264,13 +284,13 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         OnHealthChanged?.Invoke();
         if (currentHealth <= 0f)
         {
-            Death();
+            Death(true);
         }
     }
-    public void Death()
+    public void Death(bool isUnitKilled)
     {
         //Still need to Add Audio, Animation etc.
-        OnUnitDead?.Invoke(this);
+        OnUnitDead?.Invoke(this, isUnitKilled);
         this.gameObject.SetActive(false);
     }
 
@@ -284,7 +304,8 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     }
     public void ApplyKnockbackForce()
     {
-        if (NavMesh.SamplePosition(transform.position + knockbackDirection * navmeshRaycastDistance, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        //if (NavMesh.SamplePosition(transform.position + knockbackDirection * navmeshRaycastDistance, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        if (!NavMesh.Raycast(transform.position, transform.position + knockbackDirection * 10f * Time.deltaTime, out NavMeshHit hit, NavMesh.AllAreas))
         {
             transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
         }
@@ -298,11 +319,54 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     //The closer they are, the more is the push;
     public void Push(Vector3 pushDirection, float pushDistance)
     {
-        if (NavMesh.SamplePosition(transform.position + pushDirection * pushDistance, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        if (!NavMesh.Raycast(transform.position, transform.position + pushDirection * pushDistance * Time.deltaTime, out NavMeshHit hit, NavMesh.AllAreas))
         {
             this.pushDirection += pushDirection;
         }
 
         this.pushDistance = pushDistance;
+    }
+
+
+    //Testing
+    private Queue<Vector3> positions = new Queue<Vector3>();
+    private int positionSampleCount = 8;
+    private float timeSinceLastPositionEnqueue = 0f;
+    protected float totalDistanceTravelled = 0f;
+    private float minMovementToAvoidDoom; // needs automated calculation;
+    private bool isStuck = false;
+    private void CalculateDistanceTravelled()
+    {
+        timeSinceLastPositionEnqueue += Time.deltaTime;
+        if (timeSinceLastPositionEnqueue < 1f / positionSampleCount) return;
+        timeSinceLastPositionEnqueue = 0f;
+
+        totalDistanceTravelled = 0f;
+
+        positions.Enqueue(transform.position);
+
+        if (positions == null || positions.Count <= positionSampleCount) return;
+
+        Vector3 oldPosition = positions.Dequeue();
+        totalDistanceTravelled = (oldPosition - transform.position).sqrMagnitude;
+
+        isStuck = (totalDistanceTravelled < minMovementToAvoidDoom * minMovementToAvoidDoom && (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude > 12f * 12f) ? true : false;
+    }
+
+    private float doomTime = 10f;
+    private float doomTimer = 0f;
+    private void HandleStuckCondition()
+    {
+        if (!isStuck)
+        {
+            doomTimer = 0f;
+            return;
+        }
+
+        doomTimer += Time.deltaTime;
+        if (doomTimer < doomTime) return;
+        doomTimer = 0f;
+
+        Death(false);
     }
 }

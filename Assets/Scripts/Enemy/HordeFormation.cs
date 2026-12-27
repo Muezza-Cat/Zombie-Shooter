@@ -157,7 +157,7 @@ public class HordeFormation : MonoBehaviour
 
         AddUnit(unit);
 
-        WaveManager.Instance.UpdateRespawnableUnitCount(); //Testing Phase;
+        WaveManager.Instance.UpdateRespawnableUnitCount(-1); //1 less unit is respawnable;
     }
     private void AssignUnitPosition()
     {
@@ -185,11 +185,14 @@ public class HordeFormation : MonoBehaviour
         }
     }
 
-    private void Unit_OnUnitDead(EnemyUnit enemyUnit)
+    private void Unit_OnUnitDead(EnemyUnit enemyUnit, bool isUnitKilled)
     {
+        if (isUnitKilled) WaveManager.Instance.UpdateRemainingUnitCount();
+        else WaveManager.Instance.UpdateRespawnableUnitCount(+1);
+
         RemoveUnit(enemyUnit);
         enemyUnit.OnUnitDead -= Unit_OnUnitDead;
-        ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, enemyUnit);
+        ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, enemyUnit, isUnitKilled);
     }
 
     private void HordeManager_OnHordeDead(HordeFormation hordeFormation, int unitCount)

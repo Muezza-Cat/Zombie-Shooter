@@ -14,12 +14,12 @@ public class Ranged : EnemyUnit
         damageableLayers &= ~(1 << layerToRemove);
     }
 
-    private void Update()
+    protected override void Update()
     {
         IndependentMovementHandler(true, ApplyKnockbackForce);
-        IndependentRotationHandler();
-
         Fire();
+
+        base.Update();
     }
 
 

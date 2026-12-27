@@ -75,11 +75,9 @@ public class ObjectPooler : MonoBehaviour
         return unitToSpawn;
     }
 
-    public void DespawnUnit(PoolKey poolKey, EnemyUnit unitToDespawn)
+    public void DespawnUnit(PoolKey poolKey, EnemyUnit unitToDespawn, bool isUnitKilled)
     {
         if (UnitsPool[poolKey].Contains(unitToDespawn)) return;
-
-        WaveManager.Instance.UpdateRemainingUnitCount();
 
         UnitsPool[poolKey].Enqueue(unitToDespawn);   
         unitToDespawn.ToggleActivity(false);

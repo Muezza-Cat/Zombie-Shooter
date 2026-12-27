@@ -8229,7 +8229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
   waveNumber: 1
-  totalUnitCountInWave: 300
+  totalUnitCountInWave: 250
   explosionVulnerableLayers:
     serializedVersion: 2
     m_Bits: 328
@@ -21976,7 +21976,7 @@ MonoBehaviour:
   fullHealth: 5
   damageAmount: 1
   moveSpeed: 3
-  attackRange: 1.5
+  attackRange: 11
   castRadius: 0.5
   castDistance: 0.5
   crestSpeed: 4.5

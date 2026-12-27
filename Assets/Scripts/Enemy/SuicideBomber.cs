@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class SuicideBomber : EnemyUnit
 {
-    private void Update()
+    protected override void Update()
     {
         IndependentMovementHandler(false, ApplyKnockbackForce);
-        IndependentRotationHandler();
-
         Explode();
+
+        base.Update();
     }
 
 

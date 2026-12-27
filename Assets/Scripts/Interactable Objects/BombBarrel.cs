@@ -16,7 +16,7 @@ public class BombBarrel : MonoBehaviour, IDamageable
 
         Death();
     }
-    public void Death()
+    public void Death() 
     {
         this.gameObject.SetActive(false);
     }

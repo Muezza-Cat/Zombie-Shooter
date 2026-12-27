@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class Infantry : EnemyUnit
 {
-    private void Update()
+    protected override void Update()
     {
         IndependentMovementHandler(false, ApplyKnockbackForce);
-        IndependentRotationHandler();
-
         MeleeCombat();
+
+        base.Update();
     }
 
 

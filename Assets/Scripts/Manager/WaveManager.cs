@@ -46,9 +46,9 @@ public class WaveManager : MonoBehaviour
         return remainingUnitCountInWave;
     }
 
-    public void UpdateRespawnableUnitCount()
+    public void UpdateRespawnableUnitCount(int changeCount)
     {
-        RemainingRespawnableUnitCount--;
+        RemainingRespawnableUnitCount += changeCount;
     }
 
     public void UpdateRemainingUnitCount()
