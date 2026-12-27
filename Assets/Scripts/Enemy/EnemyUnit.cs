@@ -86,19 +86,19 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
         if (!isRangedUnit)
         {
-            MoveRemake();
+            MoveRemake_NavMeshRaycast();
             return;
         }
 
 
         float sqrDstToPlayer = (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude;
-        if (sqrDstToPlayer > attackRange * attackRange) MoveRemake();
+        if (sqrDstToPlayer > attackRange * attackRange) MoveRemake_NavMeshRaycast();
     }
 
 
-    float navmeshRaycastDistance = 0.6f;
+    private float navmeshRaycastDistance = 0.6f;
     public bool isOnEdge = false;
-    private void MoveRemake()
+    private void MoveRemake_NavMeshRaycast()
     {
         //using NavMesh.Raycast;  
         // use ProjectOnPlane coz it gives us a slided version of the vector;
@@ -284,7 +284,10 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     }
     public void ApplyKnockbackForce()
     {
-        transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
+        if (NavMesh.SamplePosition(transform.position + knockbackDirection * navmeshRaycastDistance, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        {
+            transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
+        }
     }
     #endregion
 
@@ -295,7 +298,11 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     //The closer they are, the more is the push;
     public void Push(Vector3 pushDirection, float pushDistance)
     {
-        this.pushDirection += pushDirection;
+        if (NavMesh.SamplePosition(transform.position + pushDirection * pushDistance, out NavMeshHit hit, 1.5f, NavMesh.AllAreas))
+        {
+            this.pushDirection += pushDirection;
+        }
+
         this.pushDistance = pushDistance;
     }
 }

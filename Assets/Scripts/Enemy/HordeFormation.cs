@@ -152,7 +152,6 @@ public class HordeFormation : MonoBehaviour
         Vector3 worldPosition = transform.TransformPoint(position);
 
         EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, worldPosition);
-        Debug.Log(worldPosition);
         unit.OnUnitDead += Unit_OnUnitDead;
         unit.InitializeUnit(this, Random.Range(crestMoveSpeed, troughMoveSpeed));
 
