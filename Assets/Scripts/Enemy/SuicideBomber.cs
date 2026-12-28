@@ -33,7 +33,7 @@ public class SuicideBomber : EnemyUnit
         {
             if (collider.TryGetComponent<IDamageable>(out IDamageable damageablePlayerController))
             {
-                Vector3 knockbackDirection = (collider.transform.position - transform.position).normalized;
+                Vector3 knockbackDirection = (collider.transform.position - new Vector3(transform.position.x, collider.transform.position.y, transform.position.z)).normalized;
 
                 damageablePlayerController.FreezeUnitMovement(0f, knockbackDirection, transform.position, blastRadius);
                 damageablePlayerController.ApplyKnockbackForce();

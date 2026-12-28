@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -58,6 +59,8 @@ public class GameManager : MonoBehaviour
                     gameState = GameState.GameOver;
                     PauseGame();
                     OnWaveDestroyed?.Invoke(this, EventArgs.Empty);
+
+                    VictoryAchieved();
                 }
                 else if (playerController.CurrentHealth <= 0f)
                 {
@@ -67,6 +70,7 @@ public class GameManager : MonoBehaviour
                 }
                 break;
             case GameState.GameOver:
+                //Press some button and reset the game state to main menu.
                 break;
         }
     }
@@ -85,6 +89,15 @@ public class GameManager : MonoBehaviour
     }
     #endregion
 
+
+    private void VictoryAchieved()
+    {
+        WaveManager.Instance.IncreaseWaveNumber();
+
+        WaveManager.Instance.CalculateTotalUnitCountInWave();
+    }
+
+
     public void SetGameState(GameState gameState)
     {
         this.gameState = gameState;
@@ -95,7 +108,8 @@ public class GameManager : MonoBehaviour
     {
         ResumeGame();
         gameState = GameState.GamePlaying;
-        UIManager.Instance.OnTapToPlay -= UIManager_OnTapToPlay;
+
+        UIManager.Instance.ToggleGameStateWindow(false, false, true, false);
     }
     #endregion
 }

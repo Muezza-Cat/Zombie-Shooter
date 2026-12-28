@@ -38,7 +38,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     [SerializeField] private float crestSpeed = 6.5f;
     [SerializeField] private float troughSpeed = 4.5f;
 
-    private float minRequiredSpeedMultiplier = 0.2f;
+    private float minRequiredSpeedMultiplier = 0.4f;
 
     [Header("Rotation Settings")]
     protected Vector3 dirToTargetPos;
@@ -87,11 +87,11 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         IndependentRotationHandler();
 
         CalculateDistanceTravelled();
-        HandleStuckCondition();
+        StuckUnitHandler();
     }
 
     #region Common_Methods
-    protected void IndependentMovementHandler(bool isRangedUnit, Action knockbackForce)
+    protected void IndependentMovementHandler(bool isRanged, Action knockbackForce)
     {
         if (freezeMovement) //Freeze Movement;
         {
@@ -104,12 +104,11 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
             freezeMovement = false;
         }
 
-        if (!isRangedUnit)
+        if (!isRanged)
         {
             MoveRemake_NavMeshRaycast();
             return;
         }
-
 
         float sqrDstToPlayer = (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude;
         if (sqrDstToPlayer > attackRange * attackRange) MoveRemake_NavMeshRaycast();
@@ -152,8 +151,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         }
         else
         {
-            Vector3 moveDirAfterPush = pushDirection * pushDistance + targetDir.normalized * moveSpeed;
-            moveDirAfterPush.y = 0f;
+            Vector3 moveDirAfterPush = pushDirection * pushDistance + targetDir * moveSpeed;
 
             transform.position += moveDirAfterPush * Time.deltaTime;
 
@@ -297,7 +295,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     public void FreezeUnitMovement(float freezeTime, Vector3 knockbackDirection, Vector3 explosivePosition, float explosionRange)
     {
         this.knockbackDirection = knockbackDirection;
-        endPosition = transform.position + knockbackDirection * (explosionRange - (transform.position - explosivePosition).magnitude);
+        endPosition = transform.position + knockbackDirection * (explosionRange - (transform.position - new Vector3(explosivePosition.x, transform.position.y, explosivePosition.z)).magnitude);
 
         freezeMovement = true;
         this.freezeTime = freezeTime;
@@ -322,9 +320,10 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         if (!NavMesh.Raycast(transform.position, transform.position + pushDirection * pushDistance * Time.deltaTime, out NavMeshHit hit, NavMesh.AllAreas))
         {
             this.pushDirection += pushDirection;
-        }
+            this.pushDirection.y = 0f;
 
-        this.pushDistance = pushDistance;
+            this.pushDistance = pushDistance;
+        }
     }
 
 
@@ -350,12 +349,14 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         Vector3 oldPosition = positions.Dequeue();
         totalDistanceTravelled = (oldPosition - transform.position).sqrMagnitude;
 
-        isStuck = (totalDistanceTravelled < minMovementToAvoidDoom * minMovementToAvoidDoom && (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude > 12f * 12f) ? true : false;
+        isStuck = (totalDistanceTravelled < minMovementToAvoidDoom * minMovementToAvoidDoom
+                  && (HordeManager.Instance.GetPlayerController().transform.position - transform.position).sqrMagnitude > (attackRange + 1f) * (attackRange + 1f))
+                  ? true : false;
     }
 
-    private float doomTime = 10f;
+
     private float doomTimer = 0f;
-    private void HandleStuckCondition()
+    private void StuckUnitHandler()
     {
         if (!isStuck)
         {
@@ -364,7 +365,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         }
 
         doomTimer += Time.deltaTime;
-        if (doomTimer < doomTime) return;
+        if (doomTimer < HordeManager.Instance.doomTime) return;
         doomTimer = 0f;
 
         Death(false);

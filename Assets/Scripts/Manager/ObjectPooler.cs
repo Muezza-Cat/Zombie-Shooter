@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using System;
 using UnityEngine;
-using NUnit.Framework;
 
 
 
-
+[DefaultExecutionOrder(-10)]
 public class ObjectPooler : MonoBehaviour
 {
     #region Singleton

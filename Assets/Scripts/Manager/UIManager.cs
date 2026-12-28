@@ -40,6 +40,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Transform victoryTemplate;
     [SerializeField] private Transform defeatTemplate;
 
+    [Header("GameOverWindow Buttons")]
+    [SerializeField] private Button nextButton;
+    [SerializeField] private Button mainMenuButton;
+
     [Header("Components")]
     private TextMeshProUGUI gameOverWindowResultText;
 
@@ -91,6 +95,20 @@ public class UIManager : MonoBehaviour
             });
         }).SetUpdate(true);
 
+
+        //Testing
+        nextButton.onClick.AddListener(() =>
+        {
+            GameManager.Instance.SetGameState(GameManager.GameState.TapToPlay);
+            ToggleGameStateWindow(false, true, false, false);
+
+            OnTapToPlay?.Invoke(this, EventArgs.Empty);
+        });
+        mainMenuButton.onClick.AddListener(() =>
+        {
+            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
+            ToggleGameStateWindow(true, false, false, false);
+        });
 
         //TapToPlay & InGameUI disable;
         ToggleGameStateWindow(true, false, false, false);
@@ -151,6 +169,7 @@ public class UIManager : MonoBehaviour
         }
         gameOverWindow.gameObject.SetActive(showWindow);
     }*/
+
     #endregion
 
     #region EventSubscription

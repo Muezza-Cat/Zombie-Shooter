@@ -22,7 +22,7 @@ public class HordeManager : MonoBehaviour
         Easy = 0,
         Medium,
         Hard,
-        //Extreme upcoming....
+        Extreme,
     }
     public DifficultyMode difficultyMode;
 
@@ -38,13 +38,14 @@ public class HordeManager : MonoBehaviour
     public float rowSeparationDistance = 1f;
     public float columnSeparationDistance = 1f;
 
+    public float doomTime = 2f;
+
     [Tooltip("The Values of these variables must be changed when new unit types are introduced.")]
     [SerializeField] private int minPoolKeyIndex = 0;
     [SerializeField] private int maxPoolKeyIndexForEasyMode = 0;
     [SerializeField] private int maxPoolKeyIndexForMediumMode = 1;
     [SerializeField] private int maxPoolKeyIndexForHardMode = 2;
     [SerializeField] private int maxPoolKeyIndexForExtremeMode = 3;
-
 
 
     [Header("Horde List")]

@@ -40,7 +40,7 @@ public class BombBarrel : MonoBehaviour, IDamageable
 
                 if (damageableUnit is EnemyUnit || damageableUnit is PlayerController)
                 {
-                    Vector3 knockbackDirection = (damageableUnit.GetPosition() - transform.position).normalized;
+                    Vector3 knockbackDirection = (damageableUnit.GetPosition() - new Vector3(transform.position.x, damageableUnit.GetPosition().y, transform.position.z)).normalized;
                     knockbackDirection.y = 0f;
 
                     if (collider.TryGetComponent<EnemyUnit>(out EnemyUnit enemyUnit))

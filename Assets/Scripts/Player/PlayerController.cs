@@ -17,7 +17,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Vector3 movementDirection;
     private Vector3 shootDirection;
 
-    [SerializeField] private float moveSpeed;
+    [SerializeField] private float moveSpeed = 6f;
+    [SerializeField] private float rotSpeed = 50f;
 
 
 
@@ -77,18 +78,30 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (movementDirection.sqrMagnitude < 0.02f || shootDirection.sqrMagnitude >= 0.02f) return;
 
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(movementDirection, Vector3.up), Time.deltaTime * rotSpeed);
+    }
+    /*private void RotationHandler_NormalMovement()
+    {
+        if (movementDirection.sqrMagnitude < 0.02f || shootDirection.sqrMagnitude >= 0.02f) return;
+
         Quaternion normalTargetRotation = Quaternion.LookRotation(movementDirection);
         transform.rotation = normalTargetRotation;
-    }
+    }*/
 
     private void RotationHandler_Shooting()
+    {
+        if (InputManager.Instance.GetShootDirection().sqrMagnitude < 0.02f) return;
+
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(shootDirection), Time.deltaTime * rotSpeed);  
+    }
+    /*private void RotationHandler_Shooting()
     {
         if (InputManager.Instance.GetShootDirection().sqrMagnitude < 0.02f) return;
 
         Quaternion overriddenTargetRotation = Quaternion.LookRotation(shootDirection);
         transform.rotation = overriddenTargetRotation;  
     }
-
+*/
 
 
     //Health System;
