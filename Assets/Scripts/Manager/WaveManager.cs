@@ -1,6 +1,14 @@
+using System;
 using UnityEngine;
+using System.Collections.Generic;
 
-//[DefaultExecutionOrder(-10)]
+
+/// <summary>
+/// Items to save in the save system;
+/// 
+/// -Wave number;
+/// -Total unit count in the wave;
+/// </summary>
 
 //Manages the current wave;
 public class WaveManager : MonoBehaviour
@@ -9,10 +17,33 @@ public class WaveManager : MonoBehaviour
     public static WaveManager Instance { get; private set; }
     #endregion
 
+    #region Events
+    public event Action OnWaveDestroyed;
+    #endregion
 
     [Header("Reference")]
     public LayerMask explosionVulnerableLayers;
 
+
+
+
+    private void Awake()
+    {
+        Instance = this;
+
+        if (ObjectPooler.Instance == null) 
+        {
+            Debug.LogError("Object pooler's reference is null");
+            return;
+        };
+        CalculateTotalUnitCountInWave(); //Only if there's nothing saved in the save system; save system yet to be installed;
+    }
+
+
+    private void Update()
+    {
+        if (remainingUnitCountInWave <= 0) OnWaveDestroyed?.Invoke();
+    }
 
 
     #region ThisWaveManager
@@ -31,21 +62,6 @@ public class WaveManager : MonoBehaviour
         }
     }
 
-
-
-
-
-    private void Awake()
-    {
-        Instance = this;
-
-        if (ObjectPooler.Instance == null) 
-        {
-            Debug.LogError("Object pooler's reference is null");
-            return;
-        };
-        CalculateTotalUnitCountInWave();
-    }
 
 
     public int GetUnitCountInWave()
@@ -70,8 +86,6 @@ public class WaveManager : MonoBehaviour
     #endregion
 
 
-
-
     #region AllWavesManager
     private int waveNumber = 1;
     
@@ -82,8 +96,6 @@ public class WaveManager : MonoBehaviour
         waveNumber++;
         //Save this too;
     }
-
-
 
     public void CalculateTotalUnitCountInWave()
     {
@@ -99,17 +111,17 @@ public class WaveManager : MonoBehaviour
         {
             default:
             case HordeManager.DifficultyMode.Easy:
-                totalUnitCountInWave = Random.Range(50, 100);
+                totalUnitCountInWave = UnityEngine.Random.Range(50, 100);
                 break;
             case HordeManager.DifficultyMode.Medium:
-                totalUnitCountInWave = Random.Range(100, 150);
+                totalUnitCountInWave = UnityEngine.Random.Range(100, 150);
                 break;
             case HordeManager.DifficultyMode.Hard:
-                totalUnitCountInWave = Random.Range(150, 200);
+                totalUnitCountInWave = UnityEngine.Random.Range(150, 200);
                 break;
-            //case HordeManager.DifficultyMode.Extreme:
-            //    totalUnitCountInWave = Random.Range(200, 300);
-            //    break;
+            case HordeManager.DifficultyMode.Extreme:
+                totalUnitCountInWave = UnityEngine.Random.Range(200, 300);
+                break;
         }
 
 

@@ -41,8 +41,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Transform defeatTemplate;
 
     [Header("GameOverWindow Buttons")]
-    [SerializeField] private Button nextButton;
-    [SerializeField] private Button mainMenuButton;
+    [SerializeField] private Button nextButton; //Ad
+    [SerializeField] private Button restartButton; //Ad;
+    [SerializeField] private Button mainMenuButton; //No Ad
 
     [Header("Components")]
     private TextMeshProUGUI gameOverWindowResultText;
@@ -66,8 +67,8 @@ public class UIManager : MonoBehaviour
 
     void Start()
     {
-        GameManager.Instance.OnPlayerDestroyed += GameManager_OnPlayerDestroyed;
-        GameManager.Instance.OnWaveDestroyed += GameManager_OnWaveDestroyed;
+        GameManager.Instance.OnLoseUI += GameManager_OnLoseUI;
+        GameManager.Instance.OnWinUI += GameManager_OnWinUI;
 
 
         playButton.transform.DOMoveY(playButton.GetComponent<RectTransform>().sizeDelta.y + 50f, 2f).OnComplete(() =>
@@ -99,7 +100,20 @@ public class UIManager : MonoBehaviour
         //Testing
         nextButton.onClick.AddListener(() =>
         {
-            GameManager.Instance.SetGameState(GameManager.GameState.TapToPlay);
+            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
+
+            playButton.onClick.Invoke();
+            ToggleGameStateWindow(false, true, false, false);
+
+            OnTapToPlay?.Invoke(this, EventArgs.Empty);
+
+            MapManager.Instance.ToggleMap(MapManager.Map.Hill); //Testing
+        });
+        restartButton.onClick.AddListener(() =>
+        {
+            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
+
+            playButton.onClick.Invoke();
             ToggleGameStateWindow(false, true, false, false);
 
             OnTapToPlay?.Invoke(this, EventArgs.Empty);
@@ -130,6 +144,18 @@ public class UIManager : MonoBehaviour
         tapToPlayWindow.gameObject.SetActive(showTapToPlayWindow);
         inGameUIWindow.gameObject.SetActive(showInGameUIWindow);
         gameOverWindow.gameObject.SetActive(showGameOverWindow);
+    }
+    public void ToggleGameOverButtons(bool showMainMenuButton, bool showNextButton, bool showRestartButton)
+    {
+        if (mainMenuButton == null || nextButton == null || restartButton == null)
+        {
+            Debug.LogError("null reference to gameOver buttons in UIManager");
+            return;
+        }
+
+        mainMenuButton.gameObject.SetActive(showMainMenuButton);
+        nextButton.gameObject.SetActive(showNextButton);
+        restartButton.gameObject.SetActive(showRestartButton);
     }
 
 
@@ -173,7 +199,7 @@ public class UIManager : MonoBehaviour
     #endregion
 
     #region EventSubscription
-    private void InputManager_TouchStarted(InputAction.CallbackContext obj)
+    private void InputManager_TouchStarted(InputAction.CallbackContext obj) //On Touch when play is pressed not before that
     {
         //MainMenu & TapToPlay disabled;
         ToggleGameStateWindow(false, false, true, false);
@@ -183,17 +209,21 @@ public class UIManager : MonoBehaviour
         InputManager.Instance.GetCustomInputSystem().Touch.Touch.started -= InputManager_TouchStarted;
     }
 
-    private void GameManager_OnWaveDestroyed(object sender, EventArgs e)
+
+    //Possible reasons for game over;
+    //Show game over window on both;
+    private void GameManager_OnWinUI(object sender, EventArgs e)
     {
         //Show Victory Template;
         ToggleGameStateWindow(false, false, false, true);
+        ToggleGameOverButtons(true, true, false);
         gameOverWindowResultText.text = VICTORY_TEXT;
     }
-
-    private void GameManager_OnPlayerDestroyed(object sender, EventArgs e)
+    private void GameManager_OnLoseUI(object sender, EventArgs e)
     {
         //Show Defeat Template;
         ToggleGameStateWindow(false, false, false, true);
+        ToggleGameOverButtons(true, false, true);
         gameOverWindowResultText.text = DEFEAT_TEXT;
     }
     #endregion

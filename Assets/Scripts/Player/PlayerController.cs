@@ -7,6 +7,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 {
     #region Event
     public event Action OnHealthChanged;
+    public event Action OnPlayerDead;
     #endregion
 
 
@@ -127,6 +128,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void Death()
     {
+        OnPlayerDead?.Invoke();
         this.gameObject.SetActive(false);
     }
 

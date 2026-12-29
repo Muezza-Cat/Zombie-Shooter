@@ -1,5 +1,4 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -11,8 +10,8 @@ public class GameManager : MonoBehaviour
 
 
     #region Event
-    public event EventHandler OnWaveDestroyed;
-    public event EventHandler OnPlayerDestroyed;
+    public event EventHandler OnWinUI;
+    public event EventHandler OnLoseUI;
     #endregion
 
     [Header("Reference")]
@@ -30,7 +29,11 @@ public class GameManager : MonoBehaviour
         PauseGame();
 
         UIManager.Instance.OnTapToPlay += UIManager_OnTapToPlay;
+        WaveManager.Instance.OnWaveDestroyed += WaveManager_OnWaveDestroyed;
+        playerController.OnPlayerDead += PlayerController_OnPlayerDead;
     }
+
+    
 
 
     #region Enums
@@ -43,37 +46,6 @@ public class GameManager : MonoBehaviour
     }
     public GameState gameState;
     #endregion
-
-
-    private void Update()
-    {
-        switch (gameState)
-        {
-            case GameState.MainMenu:
-                break;
-            case GameState.TapToPlay:
-                break;
-            case GameState.GamePlaying:
-                if (WaveManager.Instance.GetRemainingUnitCount() <= 0)
-                {
-                    gameState = GameState.GameOver;
-                    PauseGame();
-                    OnWaveDestroyed?.Invoke(this, EventArgs.Empty);
-
-                    VictoryAchieved();
-                }
-                else if (playerController.CurrentHealth <= 0f)
-                {
-                    gameState = GameState.GameOver;
-                    PauseGame();
-                    OnPlayerDestroyed?.Invoke(this, EventArgs.Empty);   
-                }
-                break;
-            case GameState.GameOver:
-                //Press some button and reset the game state to main menu.
-                break;
-        }
-    }
 
 
 
@@ -89,13 +61,8 @@ public class GameManager : MonoBehaviour
     }
     #endregion
 
-
-    private void VictoryAchieved()
-    {
-        WaveManager.Instance.IncreaseWaveNumber();
-
-        WaveManager.Instance.CalculateTotalUnitCountInWave();
-    }
+    //Update Wave Data;
+    
 
 
     public void SetGameState(GameState gameState)
@@ -107,9 +74,34 @@ public class GameManager : MonoBehaviour
     private void UIManager_OnTapToPlay(object sender, System.EventArgs e)
     {
         ResumeGame();
+
         gameState = GameState.GamePlaying;
 
-        UIManager.Instance.ToggleGameStateWindow(false, false, true, false);
+        UIManager.Instance.ToggleGameStateWindow(false, false, true, false); //Show InGameUI;
+    }
+
+    private void PlayerController_OnPlayerDead()
+    {
+        gameState = GameState.GameOver;
+
+        PauseGame();
+
+        OnLoseUI?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void WaveManager_OnWaveDestroyed()
+    {
+        gameState = GameState.GameOver;
+        PauseGame();
+
+        OnWinUI?.Invoke(this, EventArgs.Empty);
+
+        VictoryAchieved();
+    }
+    private void VictoryAchieved()
+    {
+        WaveManager.Instance.IncreaseWaveNumber();
+        WaveManager.Instance.CalculateTotalUnitCountInWave();
     }
     #endregion
 }
