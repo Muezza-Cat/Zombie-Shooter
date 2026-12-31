@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.AI;
-using System.Collections.Generic;
 
 public class HordeController : MonoBehaviour
 {
@@ -19,28 +18,23 @@ public class HordeController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         hordeFormation = GetComponent<HordeFormation>();
-
-        pathCorners = new List<Vector3>();
     }
 
 
     private void Update()
     {
-        PlayerPositionChecker();
+        HordeMovementHandler();
     }
 
 
 
     private float navMeshSampleRadius = 2f; //Must be more than half the height of the controller otherwise the navmesh surface won't be found because it samplePosition checks in a sphere of radius 'maxDistance'.
-    private Vector3 lastPlayerPosition;
 
     private float pathUpdateRate = 3f;
     private float timeSinceLastPathCalculation = 0f;
-
-    private List<Vector3> pathCorners;
-    private void PlayerPositionChecker()
+    private void HordeMovementHandler()
     {
-        if (!agent.isActiveAndEnabled) return;
+        if (!agent.isActiveAndEnabled || agent == null) return;
         
         timeSinceLastPathCalculation += Time.deltaTime;
         if (timeSinceLastPathCalculation < 1f / pathUpdateRate) return;
@@ -51,14 +45,6 @@ public class HordeController : MonoBehaviour
         if (isPlayerInNavMesh)
         {
             agent.SetDestination(HordeManager.Instance.GetPlayerController().transform.position);
-            pathCorners.Clear();
-            pathCorners.AddRange(agent.path.corners);
-
-            lastPlayerPosition = HordeManager.Instance.GetPlayerController().transform.position;
-        }
-        else
-        {
-            agent.SetDestination(lastPlayerPosition);
         }
     }
 
@@ -73,10 +59,5 @@ public class HordeController : MonoBehaviour
     public HordeFormation GetHordeFormation()
     {
         return hordeFormation;
-    }
-
-    public List<Vector3> GetPathCorners()
-    {
-        return pathCorners;
     }
 }

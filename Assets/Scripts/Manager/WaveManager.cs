@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using System.Collections.Generic;
 
 
 /// <summary>
@@ -17,9 +16,6 @@ public class WaveManager : MonoBehaviour
     public static WaveManager Instance { get; private set; }
     #endregion
 
-    #region Events
-    public event Action OnWaveDestroyed;
-    #endregion
 
     [Header("Reference")]
     public LayerMask explosionVulnerableLayers;
@@ -31,19 +27,17 @@ public class WaveManager : MonoBehaviour
     {
         Instance = this;
 
-        if (ObjectPooler.Instance == null) 
-        {
-            Debug.LogError("Object pooler's reference is null");
-            return;
-        };
-        CalculateTotalUnitCountInWave(); //Only if there's nothing saved in the save system; save system yet to be installed;
+        //Need in Awake because hordeFormation needs to check RespawnableUnitCount in start;
+        if (HordeManager.Instance != null) CalculateTotalUnitCountInWave();
+        else Debug.LogWarning("Null reference to HordeManager in WaveManager");
     }
 
-
-    private void Update()
+    private void Start()
     {
-        if (remainingUnitCountInWave <= 0) OnWaveDestroyed?.Invoke();
+        if (GameManager.Instance != null) GameManager.Instance.OnGameWin += GameManager_OnGameWin;
+        else Debug.LogWarning("Null reference to GameManager in WaveManager");
     }
+
 
 
     #region ThisWaveManager
@@ -73,32 +67,22 @@ public class WaveManager : MonoBehaviour
     {
         return remainingUnitCountInWave;
     }
-
-    public void UpdateRespawnableUnitCount(int changeCount)
-    {
-        RemainingRespawnableUnitCount += changeCount;
-    }
-
-    public void UpdateRemainingUnitCount()
+    public void DecreaseRemainingUnitCount()
     {
         remainingUnitCountInWave--;
     }
     #endregion
 
-
     #region AllWavesManager
     private int waveNumber = 1;
-    
-    
-    
     public void IncreaseWaveNumber()
     {
         waveNumber++;
         //Save this too;
     }
-
     public void CalculateTotalUnitCountInWave()
     {
+        Debug.Log("Calculated TotalUnit Count In Wave Again");
         //Set Difficulty Mode;
         if (waveNumber < 10) HordeManager.Instance.difficultyMode = HordeManager.DifficultyMode.Easy;
         else if (waveNumber < 20 && waveNumber >= 10) HordeManager.Instance.difficultyMode = HordeManager.DifficultyMode.Medium;
@@ -124,14 +108,19 @@ public class WaveManager : MonoBehaviour
                 break;
         }
 
-
-        if (totalUnitCountInWave > ObjectPooler.Instance.GetTotalUnitCountInThePool()) totalUnitCountInWave = ObjectPooler.Instance.GetTotalUnitCountInThePool();
-
         InitializeWave();
     }
-    private void InitializeWave()
+    public void InitializeWave()
     {
         RemainingRespawnableUnitCount = remainingUnitCountInWave = totalUnitCountInWave;
+    }
+    #endregion
+
+    #region SubscribedMethods
+    private void GameManager_OnGameWin(object sender, EventArgs e)
+    {
+        IncreaseWaveNumber();
+        CalculateTotalUnitCountInWave();
     }
     #endregion
 }

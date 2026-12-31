@@ -18,10 +18,12 @@ public class UIManager : MonoBehaviour
     #region Events
     public event EventHandler OnTapToPlay;
 
-    //For Later;
-    /*public event EventHandler OnGameRestart;
+    public event EventHandler OnPlay;
+    public event EventHandler OnGameRestart;
+    public event EventHandler OnReturnToMainMenu;
+    public event EventHandler OnNextWave;
     public event EventHandler OnGamePause;
-    public event EventHandler OnGameResume;*/
+    public event EventHandler OnGameResume;
     #endregion
 
 
@@ -65,19 +67,19 @@ public class UIManager : MonoBehaviour
 
 
 
-    void Start()
+    private void Start()
     {
-        GameManager.Instance.OnLoseUI += GameManager_OnLoseUI;
-        GameManager.Instance.OnWinUI += GameManager_OnWinUI;
+        GameManager.Instance.OnGameWin += GameManager_OnGameWin;
+        GameManager.Instance.OnGameLose += GameManager_OnGameLose;
 
 
         playButton.transform.DOMoveY(playButton.GetComponent<RectTransform>().sizeDelta.y + 50f, 2f).OnComplete(() =>
         {
             playButton.onClick.AddListener(() =>
             {
+                OnPlay?.Invoke(this, EventArgs.Empty);  
                 ToggleGameStateWindow(false, true, false, false);
 
-                GameManager.Instance.SetGameState(GameManager.GameState.TapToPlay);
                 InputManager.Instance.GetCustomInputSystem().Touch.Touch.started += InputManager_TouchStarted;
             });
         }).SetUpdate(true);
@@ -100,28 +102,24 @@ public class UIManager : MonoBehaviour
         //Testing
         nextButton.onClick.AddListener(() =>
         {
-            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
-
             playButton.onClick.Invoke();
             ToggleGameStateWindow(false, true, false, false);
 
-            OnTapToPlay?.Invoke(this, EventArgs.Empty);
+            OnNextWave?.Invoke(this, EventArgs.Empty);
 
-            MapManager.Instance.ToggleMap(MapManager.Map.Hill); //Testing
+            MapManager.Instance.SwitchMap(MapManager.Map.Hill); //Testing
         });
         restartButton.onClick.AddListener(() =>
         {
-            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
-
             playButton.onClick.Invoke();
             ToggleGameStateWindow(false, true, false, false);
 
-            OnTapToPlay?.Invoke(this, EventArgs.Empty);
+            OnGameRestart?.Invoke(this, EventArgs.Empty);
         });
         mainMenuButton.onClick.AddListener(() =>
         {
-            GameManager.Instance.SetGameState(GameManager.GameState.MainMenu);
             ToggleGameStateWindow(true, false, false, false);
+            OnReturnToMainMenu?.Invoke(this, EventArgs.Empty);
         });
 
         //TapToPlay & InGameUI disable;
@@ -157,8 +155,6 @@ public class UIManager : MonoBehaviour
         nextButton.gameObject.SetActive(showNextButton);
         restartButton.gameObject.SetActive(showRestartButton);
     }
-
-
     /*public void ToggleMainMenuWindow(bool showWindow)
     {
         if (mainMenuContainer == null)
@@ -195,7 +191,6 @@ public class UIManager : MonoBehaviour
         }
         gameOverWindow.gameObject.SetActive(showWindow);
     }*/
-
     #endregion
 
     #region EventSubscription
@@ -212,14 +207,14 @@ public class UIManager : MonoBehaviour
 
     //Possible reasons for game over;
     //Show game over window on both;
-    private void GameManager_OnWinUI(object sender, EventArgs e)
+    private void GameManager_OnGameWin(object sender, EventArgs e)
     {
         //Show Victory Template;
         ToggleGameStateWindow(false, false, false, true);
         ToggleGameOverButtons(true, true, false);
         gameOverWindowResultText.text = VICTORY_TEXT;
     }
-    private void GameManager_OnLoseUI(object sender, EventArgs e)
+    private void GameManager_OnGameLose(object sender, EventArgs e)
     {
         //Show Defeat Template;
         ToggleGameStateWindow(false, false, false, true);

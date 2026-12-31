@@ -383,6 +383,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 872623e296a452842aeb76022824ea56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  playerSpawnPoint: {fileID: 2055812102}
   moveSpeed: 6
   rotSpeed: 50
   fullHealth: 100
@@ -536,7 +537,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -605,7 +606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -734,7 +735,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -5996,7 +5997,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -6143,7 +6144,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -6272,7 +6273,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -7700,7 +7701,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -9208,7 +9209,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -9829,7 +9830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -15341,7 +15342,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -15749,7 +15750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -16282,7 +16283,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   playerController: {fileID: 41534790}
-  gameState: 0
+  playerSpawnPoint: {fileID: 2055812102}
+  unitRemainingCountUI: {fileID: 1645354697}
 --- !u!1 &1166202702
 GameObject:
   m_ObjectHideFlags: 0
@@ -22247,7 +22249,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -22966,7 +22968,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -23648,7 +23650,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -23956,7 +23958,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -24422,7 +24424,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e0faf1eff8d9f240b422daa91eedf85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombBarrel
-  health: 5
+  currentHealth: 0
   damageAmount: 3
   explosionRadius: 15
   enemyStunTime: 1
@@ -25764,13 +25766,44 @@ MonoBehaviour:
   fullHealth: 5
   damageAmount: 1
   moveSpeed: 3
-  attackRange: 1
+  attackRange: 3
   castRadius: 0.5
   castDistance: 0.5
   crestSpeed: 4.5
   troughSpeed: 6.5
   isOnEdge: 0
   hitRate: 1
+--- !u!1 &2055812101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2055812102}
+  m_Layer: 0
+  m_Name: Player_Home
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2055812102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2055812101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2069607509
 GameObject:
   m_ObjectHideFlags: 0
@@ -26440,6 +26473,7 @@ SceneRoots:
   - {fileID: 1789443518}
   - {fileID: 1074421240}
   - {fileID: 451773649}
+  - {fileID: 2055812102}
   - {fileID: 1992166970}
   - {fileID: 1802235701}
   - {fileID: 1589077262}

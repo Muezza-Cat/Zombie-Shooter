@@ -19,6 +19,10 @@ public class Weapon : MonoBehaviour
     private bool isWeaponEmpty = false;
 
 
+    private void OnEnable()
+    {
+        ResetAmmo();
+    }
 
     private void Start()
     {
@@ -76,6 +80,12 @@ public class Weapon : MonoBehaviour
             ammoCountUI.text = remainingAmmoInMag.ToString() + " / " + weaponTypeSO.magSize;
             isWeaponEmpty = false;
         }
+    }
 
+    public void ResetAmmo()
+    {
+        remainingAmmoInMag = weaponTypeSO.magSize;
+        ammoCountUI.text = remainingAmmoInMag.ToString() + " / " + weaponTypeSO.magSize;
+        isWeaponEmpty = false;
     }
 }

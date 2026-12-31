@@ -11,6 +11,7 @@ public class MapManager : MonoBehaviour
     #endregion
 
 
+    #region Enum
     public enum Map
     {
         Desert = 0,
@@ -18,12 +19,14 @@ public class MapManager : MonoBehaviour
         Mountain,
     }
     public Map currentMap;
-    
+    #endregion
 
+    #region Fields
     [Header("Collection")]
     [SerializeField] private List<Map_Environment> mapEnvironmentList;
+    #endregion
 
-
+    #region Struct
     [Serializable]
     public struct Map_Environment
     {
@@ -31,36 +34,35 @@ public class MapManager : MonoBehaviour
         public Transform mapEnvironment;
         public List<BombBarrel> bombBarrelList;
     }
+    #endregion
 
 
     private void Awake()
     {
         Instance = this;
-
-        bombBarrelsForThisWave = new List<BombBarrel>();    
     }
 
 
-
-    public void ToggleMap(Map map)
+    public void SwitchMap(Map map)
     {
         switch (map)
         {
             default:
             case Map.Desert:
-                SwitchMap(Map.Desert);
+                currentMap = Map.Desert;
+                EnableMap(Map.Desert);
                 break;
             case Map.Hill:
-                SwitchMap(Map.Hill);
+                currentMap = Map.Hill;
+                EnableMap(Map.Hill);
                 break;
             case Map.Mountain:
-                SwitchMap(Map.Mountain);
+                currentMap = Map.Mountain;
+                EnableMap(Map.Mountain);
                 break;
         }
     }
-
-
-    private void SwitchMap(Map map)
+    private void EnableMap(Map map)
     {
         foreach (Map_Environment map_Environment in mapEnvironmentList)
         {
@@ -71,11 +73,9 @@ public class MapManager : MonoBehaviour
             }
 
             map_Environment.mapEnvironment.gameObject.SetActive(true);
-            EnableBarrelsForThisScene(map);
+            EnableBarrelsForThisMap(map);
         }
     }
-
-
 
 
     //Update Pending......
@@ -83,21 +83,35 @@ public class MapManager : MonoBehaviour
     //Randomize the activity of prelisted barrels in the scene;
     private int minBombBarrelsInThisWave = 1;
     private int maxBombBarrelsInThisWave;
+    private int barrelCountInThisWave;
 
-    private List<BombBarrel> bombBarrelsForThisWave;
-    private void EnableBarrelsForThisScene(Map map)
+    private void EnableBarrelsForThisMap(Map map)
     {
-        bombBarrelsForThisWave.Clear();
+        if (GetBarrelListByMap(map) == null || GetBarrelListByMap(map).Count == 0)
+        {
+            Debug.LogError("No barrels found for map: " + map);
+            return;
+        }
+
         maxBombBarrelsInThisWave = GetBarrelListByMap(map).Count;
 
-        int barrelCountInThisWave = UnityEngine.Random.Range(minBombBarrelsInThisWave, maxBombBarrelsInThisWave + 1);
+        barrelCountInThisWave = UnityEngine.Random.Range(minBombBarrelsInThisWave, maxBombBarrelsInThisWave + 1);
 
         DisableAllBombBarrels(map);
         for (int i = 0; i < barrelCountInThisWave; i++)
         {
             BombBarrel bombBarrel = GetBarrelListByMap(map)[i];
-            bombBarrelsForThisWave.Add(bombBarrel); //Not needed;
             bombBarrel.gameObject.SetActive(true);
+        }
+    }
+
+
+    public void ResetAllBarrels(Map map)
+    {
+        DisableAllBombBarrels(map);
+        foreach (BombBarrel barrel in GetBarrelListByMap(map))
+        {
+            barrel.gameObject.SetActive(true);
         }
     }
     private void DisableAllBombBarrels(Map map)

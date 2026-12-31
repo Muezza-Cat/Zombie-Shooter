@@ -41,8 +41,6 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     private float minRequiredSpeedMultiplier = 0.4f;
 
     [Header("Rotation Settings")]
-    protected Vector3 dirToTargetPos;
-
     private float rotChangeDistance = 6f;
     private float completeAngle = 360f;
 
@@ -61,24 +59,30 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         hordeFormation = GetComponent<HordeFormation>();
         bulletParticleSystem = GetComponentInChildren<ParticleSystem>();
     }
+
+    protected virtual void Start()
+    {
+        SetRandomSpeed();
+        minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
+    }
     protected virtual void OnEnable()
     {
-        positions.Clear();
         currentHealth = fullHealth;
+
+        isStuck = false;
+        isOnEdge = false;
+        freezeMovement = false;
+
+        SetRandomSpeed();
 
         doomTimer = 0f;
         totalDistanceTravelled = 0f;
         timeSinceLastPositionEnqueue = 0f;
 
-        isStuck = false;
+        knockbackDirection = Vector3.zero;
+        endPosition = Vector3.zero;
+        targetPosition = Vector3.zero;
 
-        SetRandomSpeed();
-
-        minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
-    }
-    protected virtual void Start()
-    {
-        SetRandomSpeed();
         minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
     }
 
@@ -115,7 +119,6 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     }
 
 
-    private float navmeshRaycastDistance = 0.6f;
     public bool isOnEdge = false;
     private void MoveRemake_NavMeshRaycast()
     {
@@ -127,7 +130,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
         if (targetDir.sqrMagnitude < 0.1f * 0.1f) return;
         targetDir.Normalize();
 
-        if (NavMesh.Raycast(transform.position, transform.position + targetDir * navmeshRaycastDistance, out NavMeshHit hit1, NavMesh.AllAreas))
+        if (NavMesh.Raycast(transform.position, transform.position + targetDir, out NavMeshHit hit1, NavMesh.AllAreas))
         {
             isOnEdge = true;
 
@@ -140,13 +143,13 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
                 //Start doom timer or move in some direction;
             }
 
-            if (!NavMesh.Raycast(transform.position, transform.position + slidingDir * navmeshRaycastDistance, out NavMeshHit hit2, NavMesh.AllAreas))
+            if (!NavMesh.Raycast(transform.position, transform.position + slidingDir, out NavMeshHit hit2, NavMesh.AllAreas))
             {
-                transform.position = Vector3.MoveTowards(transform.position, transform.position + slidingDir * navmeshRaycastDistance, Time.deltaTime * moveSpeed);
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + slidingDir, Time.deltaTime * moveSpeed);
             }
-            else if (!NavMesh.Raycast(transform.position, transform.position + -slidingDir * navmeshRaycastDistance, out NavMeshHit hit3, NavMesh.AllAreas))
+            else if (!NavMesh.Raycast(transform.position, transform.position + -slidingDir, out NavMeshHit hit3, NavMesh.AllAreas))
             {
-                transform.position = Vector3.MoveTowards(transform.position, transform.position + -slidingDir * navmeshRaycastDistance, Time.deltaTime * moveSpeed);
+                transform.position = Vector3.MoveTowards(transform.position, transform.position + -slidingDir, Time.deltaTime * moveSpeed);
             }
         }
         else
@@ -240,8 +243,23 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
     public void InitializeUnit(HordeFormation hordeFormation, float moveSpeed)
     {
+        unitPositionHistory.Clear();
+        currentHealth = fullHealth;
+
         this.hordeFormation = hordeFormation;
         this.moveSpeed = moveSpeed;
+
+        SetRandomSpeed();
+
+        isStuck = false;
+        isOnEdge = false;
+        freezeMovement = false;
+
+        minMovementToAvoidDoom = moveSpeed * minRequiredSpeedMultiplier; //Min 20% of moveSpeed;
+
+        knockbackDirection = Vector3.zero;
+        endPosition = Vector3.zero;
+        targetPosition = Vector3.zero;
     }
     public void UpdatePosition(Vector3 targetPosition)
     {
@@ -285,7 +303,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
             Death(true);
         }
     }
-    public void Death(bool isUnitKilled)
+    private void Death(bool isUnitKilled)
     {
         //Still need to Add Audio, Animation etc.
         OnUnitDead?.Invoke(this, isUnitKilled);
@@ -328,7 +346,7 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
 
     //Testing
-    private Queue<Vector3> positions = new Queue<Vector3>();
+    private Queue<Vector3> unitPositionHistory = new Queue<Vector3>();
     private int positionSampleCount = 8;
     private float timeSinceLastPositionEnqueue = 0f;
     protected float totalDistanceTravelled = 0f;
@@ -342,11 +360,11 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
 
         totalDistanceTravelled = 0f;
 
-        positions.Enqueue(transform.position);
+        unitPositionHistory.Enqueue(transform.position);
 
-        if (positions == null || positions.Count <= positionSampleCount) return;
+        if (unitPositionHistory == null || unitPositionHistory.Count <= positionSampleCount) return;
 
-        Vector3 oldPosition = positions.Dequeue();
+        Vector3 oldPosition = unitPositionHistory.Dequeue();
         totalDistanceTravelled = (oldPosition - transform.position).sqrMagnitude;
 
         isStuck = (totalDistanceTravelled < minMovementToAvoidDoom * minMovementToAvoidDoom

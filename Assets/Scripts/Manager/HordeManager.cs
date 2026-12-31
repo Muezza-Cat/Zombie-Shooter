@@ -1,14 +1,44 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.AI;
-
-
 
 
 [DefaultExecutionOrder(-10)]
 public class HordeManager : MonoBehaviour
 {
+    /*private void AssignPoolKeysToHordeControllers()
+    {
+        if (availableHordeControllers.Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
+        {
+            Debug.LogError("More HordeController in the scene than available keys, please add more poolkeys or increase the poolkeyDistributionCount");
+            return;
+        }
+
+        poolkey_KeyCounts.Clear();
+        foreach (ObjectPooler.PoolKey poolkey in Enum.GetValues(typeof(ObjectPooler.PoolKey)))
+        {
+            poolkey_KeyCounts.Add(new PoolKey_KeyCount() { poolKey = poolkey, keyCount = ObjectPooler.poolkeyDistributionCount });
+        }
+
+        //Assigning Random PoolKey;
+        foreach (HordeController hordeController in availableHordeControllers)
+        {
+            while (true)
+            {
+                int randomPoolKeyIndex = UnityEngine.Random.Range(0, Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length);
+
+                if (poolkey_KeyCounts[randomPoolKeyIndex].keyCount <= 0) continue;
+
+                hordeController.poolKey = poolkey_KeyCounts[randomPoolKeyIndex].poolKey;
+                poolkey_KeyCounts[randomPoolKeyIndex].keyCount--;
+                break;
+            }
+        }
+    }*/
+
+
     #region Singleton
     public static HordeManager Instance { get; private set; }
     #endregion
@@ -26,7 +56,7 @@ public class HordeManager : MonoBehaviour
     }
     public DifficultyMode difficultyMode;
 
-
+    #region Fields
     [Header("Reference")]
     [SerializeField] private PlayerController playerController;
 
@@ -55,6 +85,7 @@ public class HordeManager : MonoBehaviour
 
     [Header("LayerMask")]
     public LayerMask enemyLayer;
+    #endregion
 
     [Serializable]
     public class Horde_Home
@@ -96,14 +127,10 @@ public class HordeManager : MonoBehaviour
         GetAvailableHordeControllers();
         foreach (HordeController hordeController in /*GetHordeControllerList()*/ availableHordeControllers)
         {
-            hordeController.GetComponent<HordeFormation>().SetHordeManager(this);
             hordeController.gameObject.SetActive(true);
         }
 
-
         PoolKeyDistributor();
-
-
     }
 
     private void Start()
@@ -115,50 +142,10 @@ public class HordeManager : MonoBehaviour
         sqrPersonalSpaceRadii = 0.6f * 0.6f;
     }
 
-    /*BASIC PLAN FOR UPGRADE;
-     * Reorder the UnitTypes on the basis of difficulty and then assign them based on difficulty of the wave;
-     * if wave number is less than 'x' then it's easy so just distribute the first 'n1' key group
-     * if wave number is less than 'y' but more than or equal to 'x' then it's medium difficulty. so, let them distribute 'n2' key group
-     * if wave number is less than 'z' but more than or equal to 'y' then it's hard difficulty. so, let them distribute 'n3' key group
-     * if wave number is more than or equal to 'z' then it's extreme difficulty. so, let them only use the hardest unit types in the inventory;
-     */
 
-
-
-
-    /*private void AssignPoolKeysToHordeControllers()
-    {
-        if (availableHordeControllers.Count > Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length * ObjectPooler.poolkeyDistributionCount) 
-        {
-            Debug.LogError("More HordeController in the scene than available keys, please add more poolkeys or increase the poolkeyDistributionCount");
-            return;
-        }
-
-        poolkey_KeyCounts.Clear();
-        foreach (ObjectPooler.PoolKey poolkey in Enum.GetValues(typeof(ObjectPooler.PoolKey)))
-        {
-            poolkey_KeyCounts.Add(new PoolKey_KeyCount() { poolKey = poolkey, keyCount = ObjectPooler.poolkeyDistributionCount });
-        }
-
-        //Assigning Random PoolKey;
-        foreach (HordeController hordeController in availableHordeControllers)
-        {
-            while (true)
-            {
-                int randomPoolKeyIndex = UnityEngine.Random.Range(0, Enum.GetValues(typeof(ObjectPooler.PoolKey)).Length);
-
-                if (poolkey_KeyCounts[randomPoolKeyIndex].keyCount <= 0) continue;
-
-                hordeController.poolKey = poolkey_KeyCounts[randomPoolKeyIndex].poolKey;
-                poolkey_KeyCounts[randomPoolKeyIndex].keyCount--;
-                break;
-            }
-        }
-    }*/
 
     private int playerPositionHistoryCount;
     private Queue<Vector3> playerPositionHistory;
-
     private void FixedUpdate()
     {
         playerPositionHistory.Enqueue(playerController.transform.position);
@@ -178,9 +165,46 @@ public class HordeManager : MonoBehaviour
         if (ongoingTimer < 1f / updateRatePerSec) return;
         ongoingTimer = 0f;
 
-        HordeStatusUpdater();
+        HordeResapwner();
     }
 
+
+    #region WaveReset
+    public void ResetAvailableHordeInWave()
+    {
+        foreach (HordeController controller in availableHordeControllers)
+        {
+            controller.GetHordeFormation().ClearHorde(true);
+            controller.GetHordeFormation().FillHorde();
+        }
+    }
+    #endregion
+    #region HordeHandler
+    public void HordeResapwner()
+    {
+        if (WaveManager.Instance.RemainingRespawnableUnitCount <= 0) return;
+
+        foreach (HordeController hordeController in availableHordeControllers)
+        {
+            if (!hordeController.GetHordeFormation().hasHordeInitialized) continue;
+            if (hordeController.GetHordeFormation().units.Count <= 0)
+            {
+                RespawnHorde(hordeController.GetHordeFormation(), GetHomeTransform(hordeController.GetHordeFormation()));
+            }
+        }
+    }
+    private void RespawnHorde(HordeFormation hordeFormation, Transform homeTransform)
+    {
+        int unitCount = (WaveManager.Instance.RemainingRespawnableUnitCount >= unitCountInHorde) ? unitCountInHorde : WaveManager.Instance.RemainingRespawnableUnitCount;
+
+        hordeFormation.GetComponent<NavMeshAgent>().enabled = false;
+        hordeFormation.transform.position = homeTransform.position;
+
+        OnHordeDead?.Invoke(hordeFormation, unitCount); //unitCount = how many troops to spawn?
+
+        hordeFormation.GetComponent<NavMeshAgent>().enabled = true;
+    }
+    #endregion
     #region PoolKey_Distributor Method
     private void PoolKeyDistributor()
     {
@@ -237,46 +261,7 @@ public class HordeManager : MonoBehaviour
         }
     }
     #endregion
-
-
-
-    public void HordeStatusUpdater() //Rules still not set; for eg : if the units are stuck etc.
-    {
-        if (WaveManager.Instance.RemainingRespawnableUnitCount <= 0) return;
-
-        /*foreach (Horde_Home hordeHome in horde_Homes)
-        {
-            if (!hordeHome.hordeController.GetHordeFormation().hasHordeInitialized) continue;
-            if (hordeHome.hordeController.GetHordeFormation().units.Count <= 0)
-            {
-                RespawnHorde(hordeHome.hordeController.GetHordeFormation(), hordeHome.homeTransform);
-            } 
-        }*/
-
-        foreach (HordeController hordeController in availableHordeControllers)
-        {
-            if (!hordeController.GetHordeFormation().hasHordeInitialized) continue;
-            if (hordeController.GetHordeFormation().units.Count <= 0)
-            {
-                RespawnHorde(hordeController.GetHordeFormation(), GetHomeTransform(hordeController.GetHordeFormation()));
-            }
-        }
-    }
-
-
-    private void RespawnHorde(HordeFormation hordeFormation, Transform homeTransform)
-    {
-        int unitCount = (WaveManager.Instance.RemainingRespawnableUnitCount >= unitCountInHorde) ? unitCountInHorde : WaveManager.Instance.RemainingRespawnableUnitCount;
-
-        hordeFormation.GetComponent<NavMeshAgent>().enabled = false;
-        hordeFormation.transform.position = homeTransform.position;
-
-        OnHordeDead?.Invoke(hordeFormation, unitCount); //unitCount = how many troops to spawn? ;
-
-        hordeFormation.GetComponent<NavMeshAgent>().enabled = true;
-    }
-
-
+    #region Getter Methods
     public PlayerController GetPlayerController()
     {
         return playerController;
@@ -289,8 +274,6 @@ public class HordeManager : MonoBehaviour
     {
         return playerPositionHistory;
     }
-
-
     public List<ObjectPooler.PoolKey> GetRangedUnitPoolKeys()
     {
         return rangedUnitPoolKeys;
@@ -305,15 +288,12 @@ public class HordeManager : MonoBehaviour
         return null; //else
     }
 
-
     private List<HordeController> hordeControllers;
     public List<HordeController> GetHordeControllerList()
     {
         return hordeControllers;
     }
 
-
-    //Horde Controllers for this wave;
     private int hordeCount;
     private List<HordeController> availableHordeControllers;
     private void GetAvailableHordeControllers()
@@ -340,19 +320,8 @@ public class HordeManager : MonoBehaviour
             availableHordeControllers.Add(GetHordeControllerList()[i]);
         }
     }
-    /*private void GetAvailableHordeControllers()
-    {
-        availableHordeControllers.Clear();
-
-        hordeCount = UnityEngine.Random.Range(1, GetHordeControllerList().Count + 1);
-
-        //Enable only selective;
-        for (int i = 0; i < hordeCount; i++)
-        {
-            availableHordeControllers.Add(GetHordeControllerList()[i]);
-        }
-    }*/
-    //Testing
+    #endregion
+    #region IndividualUnit Push
     private float sqrPersonalSpaceRadii;
     private int enemyUnitCount;
 
@@ -377,4 +346,5 @@ public class HordeManager : MonoBehaviour
             }
         }
     }
+    #endregion
 }

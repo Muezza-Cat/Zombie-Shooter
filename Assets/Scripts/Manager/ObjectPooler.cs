@@ -4,7 +4,7 @@ using UnityEngine;
 
 
 
-[DefaultExecutionOrder(-10)]
+[DefaultExecutionOrder(-100)]
 public class ObjectPooler : MonoBehaviour
 {
     #region Singleton
@@ -66,18 +66,21 @@ public class ObjectPooler : MonoBehaviour
     }
 
 
-    public EnemyUnit SpawnUnit(PoolKey poolKey, Vector3 spawnPosition)
+    public EnemyUnit SpawnUnit(PoolKey poolKey, Vector3 spawnPosition, HordeFormation hordeFormation)
     {
         EnemyUnit unitToSpawn = UnitsPool[poolKey].Dequeue();
+
+        unitToSpawn.OnUnitDead += hordeFormation.Unit_OnUnitDead;
         unitToSpawn.SetSpawnPosition(spawnPosition);
         unitToSpawn.ToggleActivity(true);
         return unitToSpawn;
     }
 
-    public void DespawnUnit(PoolKey poolKey, EnemyUnit unitToDespawn, bool isUnitKilled)
+    public void DespawnUnit(PoolKey poolKey, EnemyUnit unitToDespawn, HordeFormation hordeFormation)
     {
         if (UnitsPool[poolKey].Contains(unitToDespawn)) return;
 
+        unitToDespawn.OnUnitDead -= hordeFormation.Unit_OnUnitDead;
         UnitsPool[poolKey].Enqueue(unitToDespawn);   
         unitToDespawn.ToggleActivity(false);
         unitToDespawn.SetSpawnPosition(Vector3.zero);
@@ -93,6 +96,7 @@ public class ObjectPooler : MonoBehaviour
     private List<EnemyUnit> enemyUnits;
     public int GetTotalUnitCountInThePool()
     {
+        totalUnitCountInPool = 0;
         for (int i = 0; i < Enum.GetValues(typeof(PoolKey)).Length * 2; i++)
         {
             for (int j = 0; j < unitCountInAPool; j++)

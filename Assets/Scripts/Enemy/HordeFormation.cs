@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 
 public class HordeFormation : MonoBehaviour
@@ -9,8 +10,8 @@ public class HordeFormation : MonoBehaviour
     
 
     [Header("Important List")]
-    public List<Vector3> unitPositions;
-    public List<EnemyUnit> units;
+    /*[System.NonSerialized]*/ public List<Vector3> unitPositions;
+    /*[System.NonSerialized]*/ public List<EnemyUnit> units;
 
     [Header("Property")]
     public bool hasHordeInitialized = false;
@@ -18,10 +19,21 @@ public class HordeFormation : MonoBehaviour
 
     private void Awake()
     {
+        hordeManager = HordeManager.Instance;
         hordeController = GetComponent<HordeController>();
 
         unitPositions = new List<Vector3>();
         units = new List<EnemyUnit>();
+    }
+
+
+    private void OnEnable()
+    {
+        hordeManager.OnHordeDead += HordeManager_OnHordeDead;
+    }
+    private void OnDisable()
+    {
+        hordeManager.OnHordeDead -= HordeManager_OnHordeDead;
     }
 
     private void Start()
@@ -29,55 +41,25 @@ public class HordeFormation : MonoBehaviour
         //hordeManager = HordeManager.Instance;
         PositionInitializer();
 
-        if (units.Count == 0) this.gameObject.SetActive(false);
-    }
-
-    private void OnEnable()
-    {
-        hordeManager.OnHordeDead += HordeManager_OnHordeDead;
-    }
-
-
-
-
-    //Old Position Initializer
-    /*private void InitializePositions()
-    {
-        //Try to keep the units count in row and column odd for symmetrical shaped horde;
-
-        Vector3 position;
-        for (int i = 0; i < unitCountInRow; i++)
+        if (units.Count == 0)
         {
-            //xPos : 0, 1, 2, -1, -2
-            float xPos = i;
-            if (i > Mathf.FloorToInt(unitCountInRow / 2))
-            {
-                xPos = Mathf.FloorToInt(unitCountInRow / 2) - i;
-            }
-
-            for (int j = 0; j < unitCountInColumn; j++)
-            {
-                //zPos : 0, 1, 2, -1, -2
-                float zPos = j;
-                if (j > Mathf.FloorToInt(unitCountInColumn / 2))
-                {
-                    zPos = Mathf.FloorToInt(unitCountInColumn / 2) - j;
-                }
-
-                position = new Vector3(xPos * rowSeparation, 0f, zPos * columnSeparation);
-                unitPositions.Add(position);
-
-                EnemyUnit unit = Instantiate(zombiePrefab, position, Quaternion.identity).GetComponent<EnemyUnit>();
-                units.Add(unit);
-            }
+            Debug.Log("HordeFormation setting false");
+            this.gameObject.SetActive(false);
         }
-    }*/
+    }
+
+
+    private void Update()
+    {
+        AssignUnitPosition();      
+    }
+
 
 
     //New Position Initializer
-    float zPos;
-    float xPos;
-    float nextColumnStartingPoint;
+    private float zPos;
+    private float xPos;
+    private float nextColumnStartingPoint;
     private void PositionInitializer()
     {
         unitPositions.Clear();
@@ -104,7 +86,6 @@ public class HordeFormation : MonoBehaviour
                 unitPositions.Add(position);
 
                 if (units.Count >= hordeManager.unitCountInHorde || WaveManager.Instance.RemainingRespawnableUnitCount <= 0) continue;
-
                 //Don't spawn units more than what is allowed per horde.
                 InitializeHorde(position);
             }
@@ -113,33 +94,6 @@ public class HordeFormation : MonoBehaviour
         }
 
         hasHordeInitialized = true;
-    }
-
-    private void Update()
-    {
-        AssignUnitPosition();      
-    }
-
-
-    /*private void AddStartingUnits(Vector3 position)
-    {
-        if (units.Count >= startingUnitsCount) return;
-
-        EnemyUnit unit = Instantiate(zombiePrefab, transform.TransformPoint(position), Quaternion.identity).GetComponent<EnemyUnit>();
-        units.Add(unit);
-        unit.InitializeUnit(this, Random.Range(crestHP, troughHP), position, Random.Range(crestMoveSpeed, troughMoveSpeed));
-    }*/
-
-
-
-    private void ReassembleHorde(int unitCount)
-    {
-        for (int i = 0; i < unitCount; i++)
-        {
-            if (i >= ObjectPooler.Instance.GetUnitCountInAPool()) break; //No more spawning than there is available in the pool;
-
-            InitializeHorde(unitPositions[i]);
-        }
     }
 
 
@@ -151,13 +105,12 @@ public class HordeFormation : MonoBehaviour
     {
         Vector3 worldPosition = transform.TransformPoint(position);
 
-        EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, worldPosition);
-        unit.OnUnitDead += Unit_OnUnitDead;
+        EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, worldPosition, this);
         unit.InitializeUnit(this, Random.Range(crestMoveSpeed, troughMoveSpeed));
 
         AddUnit(unit);
 
-        WaveManager.Instance.UpdateRespawnableUnitCount(-1); //1 less unit is respawnable;
+        WaveManager.Instance.RemainingRespawnableUnitCount--;
     }
     private void AssignUnitPosition()
     {
@@ -169,30 +122,77 @@ public class HordeFormation : MonoBehaviour
             units[i].UpdatePosition(worldPosition);
         }
     }
-
-
-
+    public void ReassembleHorde(int unitCount)
+    {
+        for (int i = 0; i < unitCount; i++)
+        {
+            InitializeHorde(unitPositions[i]);
+        }
+    }
     public void AddUnit(EnemyUnit unitToAdd)
     {
         if (!units.Contains(unitToAdd)) units.Add(unitToAdd);
     }
-
     public void RemoveUnit(EnemyUnit unitToRemove)
     {
-        if (units.Contains(unitToRemove))
-        {
-            units.Remove(unitToRemove);
-        }
+        if (units.Contains(unitToRemove)) units.Remove(unitToRemove);
     }
 
-    private void Unit_OnUnitDead(EnemyUnit enemyUnit, bool isUnitKilled)
-    {
-        if (isUnitKilled) WaveManager.Instance.UpdateRemainingUnitCount();
-        else WaveManager.Instance.UpdateRespawnableUnitCount(+1);
+    /// <summary>
+    /// To Add and Remove a unit successfully;
+    /// 
+    /// To Add:
+    /// -first spawn from object pooler and then add in units list;
+    /// 
+    /// To Remove:
+    /// -first despawn it and then remove it from units list along with unsubscribing events;
+    /// </summary>
 
+
+
+    #region HordeReset
+    public void ClearHorde(bool resetHordePosition)
+    {
+        while(units.Count > 0)
+        {
+            EnemyUnit unit = units[units.Count - 1];
+
+            ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, unit, this);
+            RemoveUnit(unit);
+        }
+
+        if (resetHordePosition) ResetHordePosition();
+    }
+    private void ResetHordePosition()
+    {
+        GetComponent<NavMeshAgent>().enabled = false;
+        transform.position = HordeManager.Instance.GetHomeTransform(this).position;
+        GetComponent<NavMeshAgent>().enabled = true;
+    }
+    public void FillHorde()
+    {
+        if (unitPositions == null || unitPositions.Count == 0) return;
+
+        int unitCountToSpawn = HordeManager.Instance.unitCountInHorde - units.Count;
+        for (int i = 0; i < unitCountToSpawn; i++)
+        {
+            if (WaveManager.Instance.RemainingRespawnableUnitCount <= 0) return;
+
+            EnemyUnit unit = ObjectPooler.Instance.SpawnUnit(hordeController.poolKey, transform.TransformPoint(unitPositions[i]), this);
+            AddUnit(unit);
+
+            WaveManager.Instance.RemainingRespawnableUnitCount--;
+        }
+    }
+    #endregion
+    #region Event_Subscriptions
+    public void Unit_OnUnitDead(EnemyUnit enemyUnit, bool isUnitKilled)
+    {
+        if (isUnitKilled) WaveManager.Instance.DecreaseRemainingUnitCount();
+        else WaveManager.Instance.RemainingRespawnableUnitCount++;
+
+        ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, enemyUnit, this);
         RemoveUnit(enemyUnit);
-        enemyUnit.OnUnitDead -= Unit_OnUnitDead;
-        ObjectPooler.Instance.DespawnUnit(hordeController.poolKey, enemyUnit, isUnitKilled);
     }
 
     private void HordeManager_OnHordeDead(HordeFormation hordeFormation, int unitCount)
@@ -201,11 +201,5 @@ public class HordeFormation : MonoBehaviour
 
         ReassembleHorde(unitCount);
     }
-
-
-    public void SetHordeManager(HordeManager hordeManager)
-    {
-        this.hordeManager = hordeManager;
-        Debug.Log("Set HordeManager in: " + this.gameObject.name);
-    }
+    #endregion
 }

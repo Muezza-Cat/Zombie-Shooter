@@ -5,7 +5,7 @@ public class UnitRemainingCountUI : MonoBehaviour
 {
     private TextMeshProUGUI remainingUnitCountText;
 
-    private void Start()
+    private void Awake()
     {
         remainingUnitCountText = GetComponent<TextMeshProUGUI>();
     }
@@ -27,5 +27,10 @@ public class UnitRemainingCountUI : MonoBehaviour
         updateGapElapsedTime = 0f;
 
         remainingUnitCountText.text = $" {WaveManager.Instance.GetRemainingUnitCount().ToString() } / { WaveManager.Instance.GetUnitCountInWave().ToString()}";
+    }
+
+    public void RefreshUnitCountUI()
+    {
+        remainingUnitCountText.text = WaveManager.Instance.GetRemainingUnitCount().ToString();
     }
 }

@@ -3,21 +3,31 @@ using UnityEngine;
 
 public class BombBarrel : MonoBehaviour, IDamageable
 {
-    [SerializeField] private float health = 5f;
+    private float fullHealth = 5f;
+    [SerializeField] private float currentHealth;
     [SerializeField] private float damageAmount = 3f;
     [SerializeField] private float explosionRadius = 7.5f;
     [SerializeField] private float enemyStunTime = 1f;
 
+    private bool isDead = false;
+    private void OnEnable()
+    {
+        isDead = false;
+        currentHealth = fullHealth;
+    }
 
     public void TakeDamage(float damageAmount)
     {
-        health -= damageAmount;
-        if (health > 0f) return;
+        if (isDead) return;
+        currentHealth -= damageAmount;
+        if (currentHealth > 0f) return;
 
+        isDead = true;
         Death();
     }
-    public void Death() 
+    private void Death() 
     {
+        Explode();
         this.gameObject.SetActive(false);
     }
 
@@ -28,7 +38,8 @@ public class BombBarrel : MonoBehaviour, IDamageable
     }
 
     
-    private void OnDisable()
+
+    private void Explode()
     {
         Collider[] colliders = Physics.OverlapSphere(transform.position, explosionRadius, WaveManager.Instance.explosionVulnerableLayers);
 

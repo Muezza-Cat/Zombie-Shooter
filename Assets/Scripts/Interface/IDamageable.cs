@@ -3,9 +3,6 @@ using UnityEngine;
 public interface IDamageable
 {
     public void TakeDamage(float damageAmount);
-    public void Death(bool isEnemyKilled) { } //For units
-    public void Death() { } //For player and barrel
-
     public Vector3 GetPosition();
 
     

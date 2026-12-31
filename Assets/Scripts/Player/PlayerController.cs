@@ -1,18 +1,18 @@
 using UnityEngine;
 using System;
-using Unity.VisualScripting;
 
 //Player Rotates normally when walking but the rotation is overridden by the shooting button;
 public class PlayerController : MonoBehaviour, IDamageable
 {
     #region Event
     public event Action OnHealthChanged;
-    public event Action OnPlayerDead;
+    public event Action OnPlayerLost;
     #endregion
 
-
+    #region Fields
     [Header("Reference")]
     private CharacterController playerController;
+    [SerializeField] private Transform playerSpawnPoint;
 
     [Header("Settings")]
     private Vector3 movementDirection;
@@ -20,20 +20,16 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     [SerializeField] private float moveSpeed = 6f;
     [SerializeField] private float rotSpeed = 50f;
+    #endregion
 
 
 
-    private void OnEnable()
-    {
-        CurrentHealth = fullHealth;
-    }
-
-
-    private void Start()
+    private void Awake()
     {
         playerController = GetComponent<CharacterController>();
-    }
 
+        CurrentHealth = fullHealth;
+    }
 
     private void Update()
     {
@@ -126,12 +122,12 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
     }
 
-    public void Death()
+    private void Death()
     {
-        OnPlayerDead?.Invoke();
+        OnPlayerLost?.Invoke();
+
         this.gameObject.SetActive(false);
     }
-
     public void TakeDamage(float damageAmount)
     {
         if (damageAmount <= 0) return;
@@ -167,6 +163,14 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void ApplyKnockbackForce()
     {
         transform.position = Vector3.MoveTowards(transform.position, endPosition, Time.deltaTime * 5f);
+    }
+
+
+
+
+    public void ResetData()
+    {
+        CurrentHealth = fullHealth;
     }
 }
 
