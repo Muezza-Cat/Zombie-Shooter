@@ -4,10 +4,11 @@ public class SuicideBomber : EnemyUnit
 {
     protected override void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+        base.Update();
+
         IndependentMovementHandler(false, ApplyKnockbackForce);
         Explode();
-
-        base.Update();
     }
 
 

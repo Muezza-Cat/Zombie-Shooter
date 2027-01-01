@@ -10,15 +10,26 @@ public class GameManager : MonoBehaviour
 
 
     #region Event
-    public event EventHandler OnGameWin;
-    public event EventHandler OnGameLose;
+    public event EventHandler<OnGameWinEventArgs> OnGameWin;
+    public event EventHandler<OnGameLoseEventArgs> OnGameLose;
     #endregion
 
+    [Serializable]
+    public class OnGameWinEventArgs : EventArgs
+    {
+        public int money;
+    }
+
+    [Serializable]
+    public class OnGameLoseEventArgs : EventArgs
+    {
+        public int money;
+    }   
 
     [Header("Reference")]
     [SerializeField] private PlayerController playerController;
     [SerializeField] private Transform playerSpawnPoint;
-    [SerializeField] private UnitRemainingCountUI unitRemainingCountUI;
+    [SerializeField] private UnitCounterUI unitRemainingCountUI;
 
     private void Awake()
     {
@@ -35,7 +46,6 @@ public class GameManager : MonoBehaviour
 
         UIManager.Instance.OnGameRestart += UIManager_OnGameRestart;
         UIManager.Instance.OnNextWave += UIManager_OnNextWave;
-        UIManager.Instance.OnReturnToMainMenu += UIManager_OnReturnToMainMenu;
     }
 
     
@@ -44,10 +54,11 @@ public class GameManager : MonoBehaviour
     {
         MainMenu,
         TapToPlay,
-        GamePlaying,
+        GamePlaying, //also Resumed
+        Paused,
         GameOver,
     }
-    private GameState gameState;
+    public GameState gameState { get; set; }
     #endregion
 
 
@@ -55,12 +66,12 @@ public class GameManager : MonoBehaviour
     #region Pause_Resume
     private void PauseGame()
     {
-        Time.timeScale = 0f;
+        gameState = GameState.Paused;
     }
 
     private void ResumeGame()
     {
-        Time.timeScale = 1f;
+        gameState = GameState.GamePlaying;
     }
     #endregion
 
@@ -72,22 +83,16 @@ public class GameManager : MonoBehaviour
         if (playerController.CurrentHealth <= 0)
         {
             gameState = GameState.GameOver;
-            OnGameLose?.Invoke(this, EventArgs.Empty);
-            WaveManager.Instance.InitializeWave();
+            OnGameLose?.Invoke(this, new OnGameLoseEventArgs() { money = WaveManager.Instance.GetTotalUnitCountInWave() - WaveManager.Instance.GetRemainingUnitCountInWave() });
             PauseGame();
         }
-        if (WaveManager.Instance.GetRemainingUnitCount() <= 0 && playerController.CurrentHealth > 0)
+        if (WaveManager.Instance.GetRemainingUnitCountInWave() <= 0 && playerController.CurrentHealth > 0)
         {
             gameState = GameState.GameOver;
-            OnGameWin?.Invoke(this, EventArgs.Empty);
+            OnGameWin?.Invoke(this, new OnGameWinEventArgs() { money = WaveManager.Instance.GetTotalUnitCountInWave()});
             PauseGame();
         }
 
-    }
-
-    public void SetGameState(GameState gameState)
-    {
-        this.gameState = gameState;
     }
 
     public PlayerController GetPlayerController()
@@ -99,16 +104,12 @@ public class GameManager : MonoBehaviour
     private void UIManager_OnPlay(object sender, EventArgs e)
     {
         gameState = GameState.TapToPlay;
-        UIManager.Instance.ToggleGameStateWindow(false, true, false, false); //Show InGameUI;
     }
     private void UIManager_OnTapToPlay(object sender, EventArgs e)
     {
         ResumeGame();
-
         gameState = GameState.GamePlaying;
-
-        UIManager.Instance.ToggleGameStateWindow(false, false, true, false); //Show InGameUI;
-        playerController.GetComponentInChildren<Weapon>().ResetAmmo();
+        playerController.GetComponentInChildren<PlayerWeapon>().ResetAmmo();
     }
 
 
@@ -118,9 +119,16 @@ public class GameManager : MonoBehaviour
         gameState = GameState.TapToPlay;
 
         HordeManager.Instance.ResetAvailableHordeInWave();
-        unitRemainingCountUI.RefreshUnitCountUI();
 
         ResetPlayer();
+        ResetMap();
+    }
+    private void UIManager_OnNextWave(object sender, EventArgs e)
+    {
+        gameState = GameState.TapToPlay;
+
+        ResetPlayer();
+        MapManager.Instance.SwitchMap(MapManager.Map.Hill); //Testing
         ResetMap();
     }
     private void ResetPlayer()
@@ -151,15 +159,5 @@ public class GameManager : MonoBehaviour
     }
 
 
-
-
-    private void UIManager_OnReturnToMainMenu(object sender, EventArgs e)
-    {
-        gameState = GameState.MainMenu;
-    }
-    private void UIManager_OnNextWave(object sender, EventArgs e)
-    {
-        gameState = GameState.TapToPlay;
-    }
     #endregion
 }

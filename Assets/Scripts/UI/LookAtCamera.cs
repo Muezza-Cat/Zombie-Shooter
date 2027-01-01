@@ -3,17 +3,21 @@ using UnityEngine;
 //Fixed Independent Class;
 public class LookAtCamera : MonoBehaviour
 {
+    [SerializeField] private Camera targetCamera;
 
-    //Limit Update Rate
-    private float updateRate = 6f; //6 times per second
-    private float updateGapElapsedTime = 0f;
-
-    private void Update()
+    private void Awake()
     {
-        updateGapElapsedTime += Time.deltaTime;
-        if (updateGapElapsedTime <= 1 / updateRate) return;
-        updateGapElapsedTime = 0f;
+        if (targetCamera == null)
+        {
+            targetCamera = Camera.main;
+        }
+    }
 
-        transform.LookAt(Camera.main.transform);
+
+    private void LateUpdate()
+    {
+        if (targetCamera == null) return;
+
+        transform.LookAt(targetCamera.transform);
     }
 }

@@ -16,10 +16,12 @@ public class Ranged : EnemyUnit
 
     protected override void Update()
     {
-        IndependentMovementHandler(true, ApplyKnockbackForce);
-        Fire();
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
 
         base.Update();
+
+        IndependentMovementHandler(true, ApplyKnockbackForce);
+        Fire();
     }
 
 

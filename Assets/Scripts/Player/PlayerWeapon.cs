@@ -2,13 +2,13 @@ using TMPro;
 using UnityEngine;
 
 
-public class Weapon : MonoBehaviour
+public class PlayerWeapon : MonoBehaviour
 {
     //Testing
     [SerializeField] private ParticleSystem bulletTrailParticle;
 
     [Header("Reference")]
-    [SerializeField] private WeaponTypeSO weaponTypeSO;
+    [SerializeField] private WeaponSO weaponTypeSO;
     [SerializeField] private TextMeshProUGUI ammoCountUI;
     [SerializeField] private Transform muzzleTransform;
     private Vector3 shootInput;
@@ -34,6 +34,8 @@ public class Weapon : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+
         shootInput = new Vector3(InputManager.Instance.GetShootDirection().x, 0f, InputManager.Instance.GetShootDirection().y);
 
         AmmunitionManager();

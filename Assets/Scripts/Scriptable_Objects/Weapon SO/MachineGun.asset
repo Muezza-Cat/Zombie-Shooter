@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f306312ff73c77540a84984aef9a2bad, type: 3}
   m_Name: MachineGun
   m_EditorClassIdentifier: Assembly-CSharp::WeaponTypeSO
+  weaponSprite: {fileID: 0}
+  weaponGameObject: {fileID: 0}
   damageAmount: 3.5
   reloadTime: 3
   fireRate: 15
   weaponRange: 150
   magSize: 45
   gunCount: 1
+  price: 0
+  isUnlocked: 1

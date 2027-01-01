@@ -4,10 +4,13 @@ public class Infantry : EnemyUnit
 {
     protected override void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+
+        base.Update();
+
         IndependentMovementHandler(false, ApplyKnockbackForce);
         MeleeCombat();
 
-        base.Update();
     }
 
 

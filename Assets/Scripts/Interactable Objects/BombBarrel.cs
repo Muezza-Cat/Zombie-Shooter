@@ -37,7 +37,11 @@ public class BombBarrel : MonoBehaviour, IDamageable
         return transform.position;
     }
 
-    
+    public bool IsActive()
+    {
+        return this.gameObject.activeSelf;
+    }
+
 
     private void Explode()
     {
@@ -47,7 +51,8 @@ public class BombBarrel : MonoBehaviour, IDamageable
         {
             if (collider.TryGetComponent<IDamageable>(out IDamageable damageableUnit))
             {
-                damageableUnit.TakeDamage(damageAmount); //Everyone is damaged but not knocked back;
+                if (damageableUnit.IsActive()) damageableUnit.TakeDamage(damageAmount); //Everyone is damaged but not knocked back;
+                else continue;
 
                 if (damageableUnit is EnemyUnit || damageableUnit is PlayerController)
                 {

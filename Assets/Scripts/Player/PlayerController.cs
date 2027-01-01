@@ -6,7 +6,6 @@ public class PlayerController : MonoBehaviour, IDamageable
 {
     #region Event
     public event Action OnHealthChanged;
-    public event Action OnPlayerLost;
     #endregion
 
     #region Fields
@@ -33,6 +32,8 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+
         if (InputManager.Instance == null)
         {
             Debug.LogError("InputManager has Failed");
@@ -124,8 +125,6 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void Death()
     {
-        OnPlayerLost?.Invoke();
-
         this.gameObject.SetActive(false);
     }
     public void TakeDamage(float damageAmount)
@@ -139,6 +138,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     public Vector3 GetPosition()
     {
         return transform.position;
+    }
+    public bool IsActive()
+    {
+        return this.gameObject.activeSelf;
     }
     public float GetFullHealth()
     {

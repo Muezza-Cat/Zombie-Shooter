@@ -16,6 +16,9 @@ public class WaveManager : MonoBehaviour
     public static WaveManager Instance { get; private set; }
     #endregion
 
+    #region Events
+    public event EventHandler OnUnitCountChanged;
+    #endregion
 
     [Header("Reference")]
     public LayerMask explosionVulnerableLayers;
@@ -36,9 +39,9 @@ public class WaveManager : MonoBehaviour
     {
         if (GameManager.Instance != null) GameManager.Instance.OnGameWin += GameManager_OnGameWin;
         else Debug.LogWarning("Null reference to GameManager in WaveManager");
+        if (GameManager.Instance != null) GameManager.Instance.OnGameLose += GameManager_OnGameLose;
+        else Debug.LogWarning("Null reference to GameManager in WaveManager");
     }
-
-
 
     #region ThisWaveManager
     [SerializeField] private int totalUnitCountInWave = 150;
@@ -58,18 +61,18 @@ public class WaveManager : MonoBehaviour
 
 
 
-    public int GetUnitCountInWave()
+    public int GetTotalUnitCountInWave()
     {
         return totalUnitCountInWave;
     }
-
-    public int GetRemainingUnitCount()
+    public int GetRemainingUnitCountInWave()
     {
         return remainingUnitCountInWave;
     }
     public void DecreaseRemainingUnitCount()
     {
         remainingUnitCountInWave--;
+        OnUnitCountChanged?.Invoke(this, EventArgs.Empty);
     }
     #endregion
 
@@ -121,6 +124,13 @@ public class WaveManager : MonoBehaviour
     {
         IncreaseWaveNumber();
         CalculateTotalUnitCountInWave();
+
+        OnUnitCountChanged?.Invoke(this, EventArgs.Empty);
+    }
+    private void GameManager_OnGameLose(object sender, EventArgs e)
+    {
+        InitializeWave();
+        OnUnitCountChanged?.Invoke(this, EventArgs.Empty);
     }
     #endregion
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -159,6 +158,7 @@ public class HordeManager : MonoBehaviour
     private float ongoingTimer = 0f;
     private void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
         PushFellowsTooClose();
 
         ongoingTimer += Time.deltaTime;

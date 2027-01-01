@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem.Android;
 
 public class HordeController : MonoBehaviour
 {
@@ -23,6 +24,8 @@ public class HordeController : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+
         HordeMovementHandler();
     }
 
@@ -34,8 +37,9 @@ public class HordeController : MonoBehaviour
     private float timeSinceLastPathCalculation = 0f;
     private void HordeMovementHandler()
     {
-        if (!agent.isActiveAndEnabled || agent == null) return;
-        
+        if (agent == null) return;
+        else if (!agent.isActiveAndEnabled) agent.enabled = true;
+
         timeSinceLastPathCalculation += Time.deltaTime;
         if (timeSinceLastPathCalculation < 1f / pathUpdateRate) return;
         timeSinceLastPathCalculation = 0f;

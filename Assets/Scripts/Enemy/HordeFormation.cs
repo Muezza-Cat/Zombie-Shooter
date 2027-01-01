@@ -10,8 +10,8 @@ public class HordeFormation : MonoBehaviour
     
 
     [Header("Important List")]
-    /*[System.NonSerialized]*/ public List<Vector3> unitPositions;
-    /*[System.NonSerialized]*/ public List<EnemyUnit> units;
+    [System.NonSerialized] public List<Vector3> unitPositions;
+    [System.NonSerialized] public List<EnemyUnit> units;
 
     [Header("Property")]
     public bool hasHordeInitialized = false;
@@ -51,6 +51,8 @@ public class HordeFormation : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance.gameState != GameManager.GameState.GamePlaying) return;
+
         AssignUnitPosition();      
     }
 

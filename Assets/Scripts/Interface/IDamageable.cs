@@ -4,8 +4,8 @@ public interface IDamageable
 {
     public void TakeDamage(float damageAmount);
     public Vector3 GetPosition();
+    public bool IsActive();
 
-    
     public void FreezeUnitMovement(float freezeTime, Vector3 knockbackDirection, Vector3 explosivePosition, float explosionRange) 
     {
         //freezeTime = how long you freeze;

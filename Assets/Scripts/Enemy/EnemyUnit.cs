@@ -287,6 +287,10 @@ public abstract class EnemyUnit : MonoBehaviour, IDamageable
     {
         return transform.position;
     }
+    public bool IsActive()
+    {
+        return this.gameObject.activeSelf;
+    }
 
     public void ToggleActivity(bool enable)
     {
